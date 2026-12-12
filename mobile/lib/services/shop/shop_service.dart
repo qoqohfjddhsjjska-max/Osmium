@@ -48,7 +48,7 @@ class ShopDevice {
     return evening ? 25 : 17;
   }
 
-  String get priceLabel => '${hourlyPriceBaht}฿/ชม.';
+  String get priceLabel => '$hourlyPriceBaht฿/ชม.';
 
   bool get supportsGta6 {
     final value = spec.toLowerCase().replaceAll(' ', '');
