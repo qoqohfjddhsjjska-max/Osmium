@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
+const _publishedPaymentApi = 'https://zonexzpay-rfksgqt2.manus.space';
+
 class RentalOrder {
   const RentalOrder({
     required this.id,
@@ -50,7 +52,7 @@ class RentalOrder {
 class PaymentService {
   PaymentService({Dio? dio, String? baseUrl})
       : _dio = dio ?? Dio(),
-        _baseUrl = baseUrl ?? const String.fromEnvironment('OSMIUM_PAYMENT_API');
+        _baseUrl = baseUrl ?? const String.fromEnvironment('OSMIUM_PAYMENT_API', defaultValue: _publishedPaymentApi);
 
   final Dio _dio;
   final String _baseUrl;
