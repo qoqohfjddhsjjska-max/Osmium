@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:osmium_mobile/core/theme/osmium_theme.dart';
 import 'package:osmium_mobile/services/shop/shop_service.dart';
+import 'package:osmium_mobile/ui/devices/rental_checkout_page.dart';
 import 'package:osmium_mobile/ui/shared/home_widgets.dart';
 import 'package:osmium_mobile/ui/shared/osmium_ui_kit.dart';
 import 'package:osmium_mobile/ui/shared/session_launcher.dart';
@@ -48,7 +49,7 @@ class _DevicesTabState extends State<DevicesTab> {
       if (available.isEmpty) {
         _showMessage('ยังไม่มี PS5 พร้อมสำหรับ GTA 6');
       } else {
-        _showMessage('ระบบเลือก PS5 ให้โดยอัตโนมัติ');
+        await _openCheckout(game, available.first);
       }
       return;
     }
@@ -103,7 +104,15 @@ class _DevicesTabState extends State<DevicesTab> {
       ),
     );
     if (!mounted || selected == null) return;
-    _showMessage('เลือกเครื่องแล้ว: ${selected.name} · ${selected.priceLabel}');
+    await _openCheckout(game, selected);
+  }
+
+  Future<void> _openCheckout(ShopGame game, ShopDevice device) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RentalCheckoutPage(game: game, device: device),
+      ),
+    );
   }
 
   void _showMessage(String message) {

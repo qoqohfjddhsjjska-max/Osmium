@@ -29,6 +29,7 @@ dependencies:
   ffi: ^2.1.4
   permission_handler: ^11.4.0
   mobile_scanner: ^7.5.0
+  qr_flutter: ^4.1.0
 
 dev_dependencies:
   flutter_test:

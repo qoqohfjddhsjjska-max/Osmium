@@ -540,3 +540,7 @@ Osmium.Installer/installer/
 
 # Gradle caches inside bundled dependencies
 **/.gradle/
+
+# Osmium box admin runtime data
+backend/data/
+backend/.env
