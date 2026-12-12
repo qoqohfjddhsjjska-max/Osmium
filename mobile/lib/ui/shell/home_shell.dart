@@ -350,7 +350,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
     final keyboardOpen = media.viewInsets.bottom > 0;
     final colors = MiuixTheme.of(context).colors;
     final tabs = [
-      (kind: _NavIconKind.devices, label: context.l10n.tabDevices),
+      (kind: _NavIconKind.devices, label: 'Shop'),
       (kind: _NavIconKind.launch, label: context.l10n.tabLaunch),
       (kind: _NavIconKind.assist, label: context.l10n.tabConnect),
       (kind: _NavIconKind.me, label: context.l10n.tabMe),
