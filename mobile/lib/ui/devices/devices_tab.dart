@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_miuix/miuix.dart';
 
 import 'package:osmium_mobile/core/theme/osmium_theme.dart';
 import 'package:osmium_mobile/services/shop/shop_service.dart';
@@ -175,7 +174,7 @@ class _GameCard extends StatelessWidget {
               AspectRatio(
                 aspectRatio: 16 / 9,
                 child: Stack(fit: StackFit.expand, children: [
-                  Image.network(game.imageUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _ImageFallback(title: game.title)),
+                  Image.network(game.imageUrl, fit: BoxFit.cover, errorBuilder: (_, _, _) => _ImageFallback(title: game.title)),
                   const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0xD9000000)]))),
                   Positioned(left: 16, right: 16, bottom: 14, child: Text(game.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800))),
                 ]),
