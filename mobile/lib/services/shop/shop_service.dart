@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
 
 class ShopDevice {
@@ -7,6 +8,7 @@ class ShopDevice {
     required this.spec,
     required this.status,
     required this.source,
+    required this.prices,
   });
 
   final String id;
@@ -14,15 +16,29 @@ class ShopDevice {
   final String spec;
   final String status;
   final String source;
+  final List<String> prices;
 
   bool get isAvailable {
-    final value = status.toLowerCase();
-    return value.contains('available') ||
-        value.contains('ready') ||
+    final value = status.trim().toLowerCase();
+    return value == 'available' ||
+        value == 'ready' ||
+        value == 'idle' ||
         value.contains('ว่าง') ||
-        value.contains('พร้อม') ||
-        value.contains('online');
+        value.contains('พร้อม');
   }
+
+  String get statusLabel {
+    final value = status.trim().toLowerCase();
+    if (isAvailable) return 'พร้อมให้เช่า';
+    if (value.contains('rent') || value.contains('busy') || value.contains('ใช้งาน')) {
+      return 'กำลังถูกเช่า';
+    }
+    if (value.contains('offline') || value.contains('ปิด')) return 'ออฟไลน์';
+    if (status.trim().isEmpty) return 'ไม่ทราบสถานะ';
+    return status;
+  }
+
+  String get priceLabel => prices.isEmpty ? 'ไม่พบราคา' : prices.join(' · ');
 
   factory ShopDevice.fromJson(Map<String, dynamic> json, String source) {
     String read(List<String> keys, [String fallback = '']) {
@@ -35,12 +51,17 @@ class ShopDevice {
       return fallback;
     }
 
+    final rawPrices = json['prices'];
+    final prices = rawPrices is List
+        ? rawPrices.map((value) => value.toString()).toList()
+        : <String>[];
     return ShopDevice(
       id: read(['id', 'device_id', 'machine_id', 'uuid'], source),
       name: read(['name', 'device_name', 'machine_name', 'title'], 'เครื่องเช่า'),
       spec: read(['spec', 'specification', 'hardware', 'description'], 'ไม่พบข้อมูลสเปค'),
-      status: read(['status', 'state', 'availability', 'machine_status'], 'ไม่ทราบสถานะ'),
+      status: read(['status', 'state', 'availability', 'machine_status'], 'unknown'),
       source: source,
+      prices: prices,
     );
   }
 }
@@ -69,55 +90,103 @@ class ShopService {
   static const _fallbackDevices = <ShopDevice>[
     ShopDevice(
       id: 'demo-core-01',
-      name: 'CoreStation RTX 4090',
-      spec: 'Ryzen 7 7800X3D · RTX 4090 · RAM 32 GB',
-      status: 'พร้อมให้เล่น',
-      source: 'CoreStation',
-    ),
-    ShopDevice(
-      id: 'demo-toolman-01',
-      name: 'Toolman RTX 4080',
-      spec: 'Core i7-13700K · RTX 4080 · RAM 32 GB',
-      status: 'กำลังใช้งาน',
-      source: 'Toolman',
-    ),
-    ShopDevice(
-      id: 'demo-franc-01',
-      name: 'Franc DDC Performance',
-      spec: 'Ryzen 9 · RTX 4070 Ti · RAM 32 GB',
-      status: 'พร้อมให้เล่น',
-      source: 'Franc DDC',
+      name: 'ตัวอย่างเครื่องเช่า',
+      spec: 'ยังเชื่อมต่อข้อมูลร้านไม่ได้',
+      status: 'unknown',
+      source: 'ข้อมูลตัวอย่าง',
+      prices: [],
     ),
   ];
 
   static const _shops = <({String host, String code, String name})>[
     (host: 'https://corestation.cusmo84.online', code: 'CASBCS811917', name: 'CoreStation'),
     (host: 'https://toolman.cusmo84.online', code: 'GKNAYJ907680', name: 'Toolman'),
-    (host: 'https://franc-ddc.cusmo84.online', code: '', name: 'Franc DDC'),
+    (host: 'https://franc-ddc.cusmo84.online', code: 'SHHSZU817467', name: 'Franc DDC'),
   ];
+
+  String _stripHtml(String value) {
+    var text = value
+        .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), ' · ')
+        .replaceAll(RegExp(r'<[^>]*>'), ' ')
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&amp;', '&')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&#39;', "'");
+    return text.replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
+
+  String _attr(String html, String attribute) {
+    final match = RegExp('''$attribute\\s*=\\s*["']([^"']*)["']''', caseSensitive: false).firstMatch(html);
+    return match?.group(1)?.trim() ?? '';
+  }
+
+  List<ShopDevice> _parseDeviceCards(String html, String source) {
+    final cards = RegExp(
+      r'''<article[^>]*class=["'][^"']*dev-card[^"']*["'][^>]*>([\s\S]*?)</article>''',
+      caseSensitive: false,
+    ).allMatches(html);
+    final devices = <ShopDevice>[];
+    for (var index = 0; index < cards.length; index++) {
+      final card = cards.elementAt(index).group(0) ?? '';
+      final body = cards.elementAt(index).group(1) ?? '';
+      final nameMatch = RegExp(r'''class=["'][^"']*dev-name-on-photo[^"']*["'][^>]*>([\s\S]*?)</''', caseSensitive: false).firstMatch(body);
+      final name = _stripHtml(nameMatch?.group(1) ?? 'เครื่อง ${index + 1}');
+      final status = _attr(card, 'data-dev-status');
+
+      final specBlock = RegExp(r'''class=["'][^"']*dev-specs[^"']*["'][^>]*>([\s\S]*?)</ul>''', caseSensitive: false).firstMatch(body)?.group(1) ?? '';
+      final specs = RegExp(r'''<li[^>]*>([\s\S]*?)</li>''', caseSensitive: false)
+          .allMatches(specBlock)
+          .map((match) => _stripHtml(match.group(1) ?? ''))
+          .where((value) => value.isNotEmpty)
+          .toList();
+
+      final prices = RegExp(r'''<div[^>]*class=["'][^"']*dev-price-box[^"']*["'][^>]*>([\s\S]*?)(?=<div[^>]*class=["'][^"']*dev-price-box|</div>\s*</div>\s*</div>)''', caseSensitive: false)
+          .allMatches(priceBlock)
+          .map((match) => _stripHtml(match.group(1) ?? ''))
+          .where((value) => value.isNotEmpty)
+          .toList();
+
+      devices.add(ShopDevice(
+        id: '$source-$index',
+        name: name,
+        spec: specs.isEmpty ? 'ไม่พบข้อมูลสเปค' : specs.join(' · '),
+        status: status.isEmpty ? 'unknown' : status,
+        source: source,
+        prices: prices,
+      ));
+    }
+    return devices;
+  }
 
   Future<List<ShopDevice>> fetchDevices() async {
     final result = <ShopDevice>[];
     for (final shop in _shops) {
-      if (shop.code.isEmpty) continue;
       try {
-        final response = await _dio.get(
+        final response = await _dio.get<String>(
           '${shop.host}/api/tenant_login_devices.php',
           queryParameters: {'shop': shop.code},
-          options: Options(responseType: ResponseType.json, sendTimeout: const Duration(seconds: 8), receiveTimeout: const Duration(seconds: 8)),
+          options: Options(
+            responseType: ResponseType.plain,
+            headers: {'Accept': 'application/json, text/html', 'User-Agent': 'Osmium Mobile'},
+            sendTimeout: const Duration(seconds: 8),
+            receiveTimeout: const Duration(seconds: 8),
+            validateStatus: (status) => status != null && status < 500,
+          ),
         );
-        final body = response.data;
-        final items = body is List
-            ? body
-            : body is Map<String, dynamic>
-                ? (body['devices'] ?? body['machines'] ?? body['data'] ?? const [])
-                : const [];
-        if (items is List) {
-          result.addAll(items.whereType<Map>().map((item) => ShopDevice.fromJson(Map<String, dynamic>.from(item), shop.name)));
+        final raw = response.data ?? '';
+        var html = raw;
+        try {
+          final decoded = jsonDecode(raw);
+          if (decoded is Map) {
+            final embedded = decoded['html'];
+            if (embedded is String) html = embedded;
+          }
+        } catch (_) {
+          // Some tenants return the HTML fragment directly.
         }
+        result.addAll(_parseDeviceCards(html, shop.name));
       } catch (_) {
-        // A tenant may require an authenticated browser session or Turnstile.
-        // The UI remains usable and clearly indicates sample data when this happens.
+        // A tenant protected by Cloudflare or requiring a browser session is skipped.
       }
     }
     return result.isEmpty ? _fallbackDevices : result;
@@ -126,36 +195,11 @@ class ShopService {
   Future<List<ShopGame>> fetchShop() async {
     final devices = await fetchDevices();
     return [
-      ShopGame(
-        id: 'gta6',
-        title: 'GTA 6',
-        imageUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=85',
-        devices: devices,
-      ),
-      ShopGame(
-        id: 'gtav',
-        title: 'GTAV',
-        imageUrl: 'https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg',
-        devices: devices,
-      ),
-      ShopGame(
-        id: 'rdr2',
-        title: 'Red Dead Redemption 2',
-        imageUrl: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg',
-        devices: devices,
-      ),
-      ShopGame(
-        id: 'cyberpunk2077',
-        title: 'Cyberpunk 2077',
-        imageUrl: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg',
-        devices: devices,
-      ),
-      ShopGame(
-        id: 'free-pc',
-        title: 'เช่าคอมอิสระ',
-        imageUrl: 'https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=1200&q=85',
-        devices: devices,
-      ),
+      ShopGame(id: 'gta6', title: 'GTA 6', imageUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=85', devices: devices),
+      ShopGame(id: 'gtav', title: 'GTAV', imageUrl: 'https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg', devices: devices),
+      ShopGame(id: 'rdr2', title: 'Red Dead Redemption 2', imageUrl: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg', devices: devices),
+      ShopGame(id: 'cyberpunk2077', title: 'Cyberpunk 2077', imageUrl: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg', devices: devices),
+      ShopGame(id: 'free-pc', title: 'เช่าคอมอิสระ', imageUrl: 'https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=1200&q=85', devices: devices),
     ];
   }
 }
