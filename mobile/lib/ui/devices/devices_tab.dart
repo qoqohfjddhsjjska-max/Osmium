@@ -43,6 +43,15 @@ class _DevicesTabState extends State<DevicesTab> {
 
   Future<void> _chooseDevice(ShopGame game) async {
     final available = game.devices.where((device) => device.isAvailable).toList();
+    if (game.id == 'gta6') {
+      if (!mounted) return;
+      if (available.isEmpty) {
+        _showMessage('ยังไม่มี PS5 พร้อมสำหรับ GTA 6');
+      } else {
+        _showMessage('ระบบเลือก PS5 ให้โดยอัตโนมัติ');
+      }
+      return;
+    }
     final selected = await showModalBottomSheet<ShopDevice>(
       context: context,
       isScrollControlled: true,
@@ -74,7 +83,7 @@ class _DevicesTabState extends State<DevicesTab> {
                           Expanded(child: Text(device.name, style: _titleStyle(context, 15))),
                           Text(device.statusLabel, style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w700)),
                         ]),
-                        subtitle: Padding(padding: const EdgeInsets.only(top: 4), child: Text('${device.source} · ${device.spec}\n${device.priceLabel}', maxLines: 3, overflow: TextOverflow.ellipsis)),
+                        subtitle: Padding(padding: const EdgeInsets.only(top: 4), child: Text('${device.spec}\n${device.priceLabel}', maxLines: 3, overflow: TextOverflow.ellipsis)),
                         enabled: device.isAvailable,
                         onTap: device.isAvailable ? () => Navigator.pop(context, device) : null,
                       );
@@ -171,7 +180,6 @@ class _GameCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final available = game.devices.where((device) => device.isAvailable).length;
-    final sources = game.devices.map((device) => device.source).toSet().length;
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: MobileCard(
@@ -195,7 +203,7 @@ class _GameCard extends StatelessWidget {
                   Row(children: [
                     Container(width: 9, height: 9, decoration: BoxDecoration(color: available > 0 ? OsmiumColors.onlineDot : OsmiumColors.busyDot, shape: BoxShape.circle)),
                     const SizedBox(width: 8),
-                    Expanded(child: Text(available > 0 ? 'มีเครื่องพร้อมให้เช่า $available จาก ${game.devices.length} เครื่อง · $sources ร้าน' : 'ยังไม่มีเครื่องว่างจากข้อมูลล่าสุด', style: TextStyle(fontFamily: OsmiumTheme.fontFamily, fontWeight: FontWeight.w600, color: OsmiumColors.textPrimary(dark)))),
+                    Expanded(child: Text(game.id == 'gta6' ? (available > 0 ? 'มี PS5 พร้อมให้เล่น $available เครื่อง' : 'ยังไม่มี PS5 ที่ตรงตามสเปค') : (available > 0 ? 'มีเครื่องพร้อมให้เช่า $available จาก ${game.devices.length} เครื่อง' : 'ยังไม่มีเครื่องว่างจากข้อมูลล่าสุด'), style: TextStyle(fontFamily: OsmiumTheme.fontFamily, fontWeight: FontWeight.w600, color: OsmiumColors.textPrimary(dark)))),
                   ]),
                   const SizedBox(height: 12),
                   SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: () => onChoose(game), icon: const Icon(Icons.play_circle_fill_rounded, size: 19), label: const Text('เช่าเล่นเลย'))),

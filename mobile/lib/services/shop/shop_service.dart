@@ -38,7 +38,25 @@ class ShopDevice {
     return status;
   }
 
-  String get priceLabel => prices.isEmpty ? 'ไม่พบราคา' : prices.join(' · ');
+  int get hourlyPriceBaht {
+    final value = spec.toLowerCase().replaceAll(' ', '');
+    final evening = DateTime.now().hour >= 16 || DateTime.now().hour < 7;
+    if (value.contains('ryzen79850x3d')) return evening ? 45 : 40;
+    if (value.contains('ryzen79800x3d')) return evening ? 35 : 25;
+    if (value.contains('ryzen77800x3d')) return evening ? 30 : 23;
+    if (value.contains('ryzen55500x3d')) return evening ? 27 : 19;
+    return evening ? 25 : 17;
+  }
+
+  String get priceLabel => '${hourlyPriceBaht}฿/ชม.';
+
+  bool get supportsGta6 {
+    final value = spec.toLowerCase().replaceAll(' ', '');
+    final cpu = value.contains('ryzen79800x3d');
+    final gpu = value.contains('rtx5070') || value.contains('rx9060xt');
+    final ssd = value.contains('ssd') && (value.contains('1tb') || value.contains('1000gb'));
+    return cpu && gpu && ssd;
+  }
 
   factory ShopDevice.fromJson(Map<String, dynamic> json, String source) {
     String read(List<String> keys, [String fallback = '']) {
@@ -194,8 +212,9 @@ class ShopService {
 
   Future<List<ShopGame>> fetchShop() async {
     final devices = await fetchDevices();
+    final gta6Devices = devices.where((device) => device.supportsGta6).toList();
     return [
-      ShopGame(id: 'gta6', title: 'GTA 6', imageUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=85', devices: devices),
+      ShopGame(id: 'gta6', title: 'GTA 6', imageUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=85', devices: gta6Devices),
       ShopGame(id: 'gtav', title: 'GTAV', imageUrl: 'https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg', devices: devices),
       ShopGame(id: 'rdr2', title: 'Red Dead Redemption 2', imageUrl: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg', devices: devices),
       ShopGame(id: 'cyberpunk2077', title: 'Cyberpunk 2077', imageUrl: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg', devices: devices),
