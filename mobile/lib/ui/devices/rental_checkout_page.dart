@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -186,9 +188,9 @@ class _RentalCheckoutPageState extends State<RentalCheckoutPage> {
 
   Widget _statusBox(BuildContext context, RentalOrder order) => MobileCard(child: Row(children: [Icon(order.status == 'paid' ? Icons.check_circle : Icons.pending_rounded, color: order.status == 'paid' ? Colors.green : Colors.orange), const SizedBox(width: 10), Expanded(child: Text(order.message ?? 'คำสั่งซื้อ ${order.id} · ${order.status}'))]));
 
-  Widget _totalBox(BuildContext context, int total) => Container(width: double.infinity, padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Colors.orange.withOpacity(.12), borderRadius: BorderRadius.circular(14)), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text('ยอดชำระทั้งหมด'), Text('$total บาท', style: _staticBold)]));
+  Widget _totalBox(BuildContext context, int total) => Container(width: double.infinity, padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Colors.orange.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text('ยอดชำระทั้งหมด'), Text('$total บาท', style: _staticBold)]));
 
-  Widget _errorBox(String message) => Container(width: double.infinity, padding: const EdgeInsets.all(12), margin: const EdgeInsets.only(bottom: 10), decoration: BoxDecoration(color: Colors.red.withOpacity(.1), borderRadius: BorderRadius.circular(12)), child: Text(message, style: const TextStyle(color: Colors.red)));
+  Widget _errorBox(String message) => Container(width: double.infinity, padding: const EdgeInsets.all(12), margin: const EdgeInsets.only(bottom: 10), decoration: BoxDecoration(color: Colors.red.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)), child: Text(message, style: const TextStyle(color: Colors.red)));
 
   TextStyle _heading(BuildContext context, double size) => TextStyle(fontFamily: OsmiumTheme.fontFamily, fontSize: size, fontWeight: FontWeight.w700);
   TextStyle _muted(BuildContext context) => TextStyle(fontFamily: OsmiumTheme.fontFamily, fontSize: 13, color: OsmiumColors.textSecondary(Theme.of(context).brightness == Brightness.dark));
