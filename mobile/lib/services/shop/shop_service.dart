@@ -141,7 +141,7 @@ class ShopService {
           .toList();
 
       final prices = RegExp(r'''<div[^>]*class=["'][^"']*dev-price-box[^"']*["'][^>]*>([\s\S]*?)(?=<div[^>]*class=["'][^"']*dev-price-box|</div>\s*</div>\s*</div>)''', caseSensitive: false)
-          .allMatches(priceBlock)
+          .allMatches(body)
           .map((match) => _stripHtml(match.group(1) ?? ''))
           .where((value) => value.isNotEmpty)
           .toList();

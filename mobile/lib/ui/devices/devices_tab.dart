@@ -193,7 +193,7 @@ class _GameCard extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 13, 16, 15),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    Container(width: 9, height: 9, decoration: BoxDecoration(color: hasAvailable ? OsmiumColors.onlineDot : OsmiumColors.busyDot, shape: BoxShape.circle)),
+                    Container(width: 9, height: 9, decoration: BoxDecoration(color: available > 0 ? OsmiumColors.onlineDot : OsmiumColors.busyDot, shape: BoxShape.circle)),
                     const SizedBox(width: 8),
                     Expanded(child: Text(available > 0 ? 'มีเครื่องพร้อมให้เช่า $available จาก ${game.devices.length} เครื่อง · $sources ร้าน' : 'ยังไม่มีเครื่องว่างจากข้อมูลล่าสุด', style: TextStyle(fontFamily: OsmiumTheme.fontFamily, fontWeight: FontWeight.w600, color: OsmiumColors.textPrimary(dark)))),
                   ]),
