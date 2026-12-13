@@ -6,7 +6,8 @@ public enum AccessCodeRefreshPolicy
 {
     ManualOnly = 0,
     AfterEachSession = 1,
-    OnAppStartup = 2
+    OnAppStartup = 2,
+    Scheduled = 3
 }
 
 public sealed class DeviceIdentity
@@ -54,6 +55,12 @@ public sealed class DeviceIdentity
         get;
         set;
     } = AccessCodeRefreshPolicy.AfterEachSession;
+
+    public int RefreshIntervalMinutes
+    {
+        get;
+        set;
+    } = 60;
 
     public string FormattedDeviceId => FormatDeviceId(DeviceId);
 

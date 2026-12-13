@@ -126,6 +126,9 @@
   <data name="Host_PolicyManual" xml:space="preserve"><value>仅手动刷新</value></data>
   <data name="Host_PolicyAfterSession" xml:space="preserve"><value>被远控后立即重置</value></data>
   <data name="Host_PolicyOnStartup" xml:space="preserve"><value>每次启动时刷新</value></data>
+  <data name="Host_PolicyScheduled" xml:space="preserve"><value>按计划自动刷新</value></data>
+  <data name="Host_RowCodeRefreshInterval" xml:space="preserve"><value>刷新间隔（分钟）</value></data>
+  <data name="Host_RowCodeRefreshIntervalDesc" xml:space="preserve"><value>临时访问码每 1 至 1440 分钟自动更换</value></data>
   <data name="Host_RowFixedSwitch" xml:space="preserve"><value>启用固定安全代码</value></data>
   <data name="Host_RowFixedBox" xml:space="preserve"><value>固定安全代码</value></data>
   <data name="Host_FixedPlaceholder" xml:space="preserve"><value>至少4位字符</value></data>

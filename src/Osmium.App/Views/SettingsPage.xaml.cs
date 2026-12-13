@@ -150,6 +150,9 @@ public sealed partial class SettingsPage : Page
 
         DeviceAliasBox.IsEnabled = !locked;
         CodePolicyCombo.IsEnabled = !locked;
+        CodeRefreshIntervalBox.IsEnabled = !locked &&
+                                            App.Engine.SettingsService.Identity.RefreshPolicy ==
+                                            AccessCodeRefreshPolicy.Scheduled;
         UseFixedCodeSwitch.IsEnabled = !locked;
         FixedCodeBox.IsEnabled = !locked && UseFixedCodeSwitch.IsOn;
         FixedCodeBox.AllowReveal = !locked;
@@ -456,11 +459,16 @@ public sealed partial class SettingsPage : Page
 
         DeviceAliasBox.Text = id.DeviceName;
         SelectByTag(CodePolicyCombo, ((int)id.RefreshPolicy).ToString());
+        CodeRefreshIntervalBox.Value = Math.Clamp(id.RefreshIntervalMinutes, 1, 1440);
         UseFixedCodeSwitch.IsOn = id.UseFixedAccessCode;
         FixedCodeBox.Password = id.FixedAccessCode;
         bool locked = App.Engine.Coordinator.IsHostStreaming;
         FixedCodeBox.IsEnabled = !locked && id.UseFixedAccessCode;
         FixedCodeBox.AllowReveal = !locked;
+        CodeRefreshIntervalBox.IsEnabled = !locked && id.RefreshPolicy == AccessCodeRefreshPolicy.Scheduled;
+        RowCodeRefreshInterval.Visibility = id.RefreshPolicy == AccessCodeRefreshPolicy.Scheduled
+            ? Visibility.Visible
+            : Visibility.Collapsed;
 
         HostCaptureAudioSwitch.IsOn = s.HostCaptureAudio;
         HostAllowInputSwitch.IsOn = s.HostAllowInputControl;
@@ -765,7 +773,11 @@ public sealed partial class SettingsPage : Page
             CodePolicyCombo,
             ("Host_PolicyManual", "0"),
             ("Host_PolicyAfterSession", "1"),
-            ("Host_PolicyOnStartup", "2"));
+            ("Host_PolicyOnStartup", "2"),
+            ("Host_PolicyScheduled", "3"));
+
+        RowCodeRefreshInterval.Title = LocalizationService.GetString("Host_RowCodeRefreshInterval");
+        RowCodeRefreshInterval.Description = LocalizationService.GetString("Host_RowCodeRefreshIntervalDesc");
 
         RowClientRes.Title = LocalizationService.GetString("Set_ResTitle");
         RowClientRes.Description = LocalizationService.GetString("Set_ResDesc");
@@ -914,7 +926,21 @@ public sealed partial class SettingsPage : Page
         if (CodePolicyCombo.SelectedItem is ComboBoxItem polItem && int.TryParse(polItem.Tag?.ToString(), out int pol))
             id.RefreshPolicy = (AccessCodeRefreshPolicy)pol;
 
+        CodeRefreshIntervalBox.IsEnabled = !_loading && !App.Engine.Coordinator.IsHostStreaming &&
+                                            id.RefreshPolicy == AccessCodeRefreshPolicy.Scheduled;
+        RowCodeRefreshInterval.Visibility = id.RefreshPolicy == AccessCodeRefreshPolicy.Scheduled
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
         App.Engine.SettingsService.SaveSettings();
+        App.Engine.SettingsService.SaveIdentity();
+    }
+
+    private void CodeRefreshIntervalBox_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
+    {
+        if (_loading || double.IsNaN(args.NewValue) || App.Engine.Coordinator.IsHostStreaming) return;
+        var id = App.Engine.SettingsService.Identity;
+        id.RefreshIntervalMinutes = Math.Clamp((int)Math.Round(args.NewValue), 1, 1440);
         App.Engine.SettingsService.SaveIdentity();
     }
 

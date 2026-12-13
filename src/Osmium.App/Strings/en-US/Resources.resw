@@ -126,6 +126,9 @@
   <data name="Host_PolicyManual" xml:space="preserve"><value>Manual Only</value></data>
   <data name="Host_PolicyAfterSession" xml:space="preserve"><value>Reset Immediately on Remote Connect</value></data>
   <data name="Host_PolicyOnStartup" xml:space="preserve"><value>On App Startup</value></data>
+  <data name="Host_PolicyScheduled" xml:space="preserve"><value>Automatically by Schedule</value></data>
+  <data name="Host_RowCodeRefreshInterval" xml:space="preserve"><value>Refresh Interval (minutes)</value></data>
+  <data name="Host_RowCodeRefreshIntervalDesc" xml:space="preserve"><value>Temporary access code changes automatically from 1 to 1440 minutes</value></data>
   <data name="Host_RowFixedSwitch" xml:space="preserve"><value>Enable Fixed Safety Code</value></data>
   <data name="Host_RowFixedBox" xml:space="preserve"><value>Fixed Safety Code</value></data>
   <data name="Host_FixedPlaceholder" xml:space="preserve"><value>Min 4 characters</value></data>

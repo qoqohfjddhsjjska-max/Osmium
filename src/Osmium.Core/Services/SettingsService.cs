@@ -29,6 +29,7 @@ public sealed partial class SettingsService
     private readonly string _legacyIdentityPath;
     private readonly bool _isServiceHostMode;
     private readonly object _lock = new();
+    private Timer? _accessCodeRefreshTimer;
 
     public string DataDirectory => _dataDir;
     public bool IsServiceHostMode => _isServiceHostMode;
@@ -130,6 +131,8 @@ public sealed partial class SettingsService
             SaveIdentity();
             SaveSettings();
         }
+
+        ConfigureAccessCodeRefreshTimer();
     }
 
     public void SaveSettings()
@@ -204,6 +207,39 @@ public sealed partial class SettingsService
                 DpapiStorageHelper.SecureDeleteFile(_legacyIdentityPath);
             }
         }
+
+        ConfigureAccessCodeRefreshTimer();
+    }
+
+    private void ConfigureAccessCodeRefreshTimer()
+    {
+        lock (_lock)
+        {
+            _accessCodeRefreshTimer?.Dispose();
+            _accessCodeRefreshTimer = null;
+
+            if (Identity.RefreshPolicy != AccessCodeRefreshPolicy.Scheduled)
+                return;
+
+            int minutes = Math.Clamp(Identity.RefreshIntervalMinutes, 1, 24 * 60);
+            Identity.RefreshIntervalMinutes = minutes;
+            _accessCodeRefreshTimer = new Timer(
+                static state => ((SettingsService)state!).RefreshScheduledAccessCode(),
+                this,
+                TimeSpan.FromMinutes(minutes),
+                TimeSpan.FromMinutes(minutes));
+        }
+    }
+
+    private void RefreshScheduledAccessCode()
+    {
+        lock (_lock)
+        {
+            if (Identity.RefreshPolicy != AccessCodeRefreshPolicy.Scheduled)
+                return;
+        }
+
+        RefreshTemporaryAccessCode();
     }
 
     public void StageServiceIdentityForElevation()
