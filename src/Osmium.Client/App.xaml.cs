@@ -9,6 +9,11 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
+        UnhandledException += (_, args) =>
+        {
+            args.Handled = true;
+            Program.ReportStartupError(args.Exception);
+        };
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
