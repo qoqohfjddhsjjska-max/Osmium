@@ -9,23 +9,21 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        ExtendsContentIntoTitleBar = true;
-        SetTitleBar(AppTitleBar);
-        Navigation.SelectedItem = Navigation.MenuItems[0];
+        Title = "Osmium Windows Client";
+    }
+
+    private void Shop_Click(object sender, RoutedEventArgs args)
+    {
         ContentFrame.Navigate(typeof(ShopPage));
     }
 
-    private void Navigation_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    private void Run_Click(object sender, RoutedEventArgs args)
     {
-        if (args.SelectedItem is not NavigationViewItem item) return;
-        var pageType = item.Tag?.ToString() switch
-        {
-            "Shop" => typeof(ShopPage),
-            "Run" => typeof(RunPage),
-            "Connect" => typeof(ConnectPage),
-            _ => typeof(ShopPage),
-        };
-        if (ContentFrame.CurrentSourcePageType != pageType)
-            ContentFrame.Navigate(pageType);
+        ContentFrame.Navigate(typeof(RunPage));
+    }
+
+    private void Connect_Click(object sender, RoutedEventArgs args)
+    {
+        ContentFrame.Navigate(typeof(ConnectPage));
     }
 }
