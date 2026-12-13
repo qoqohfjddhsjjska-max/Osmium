@@ -10,7 +10,7 @@ import 'package:osmium_mobile/ui/shared/osmium_ui_kit.dart';
 class RentalRunTab extends StatefulWidget {
   const RentalRunTab({super.key, required this.onOpenConnect, required this.bottomInset});
 
-  final VoidCallback onOpenConnect;
+  final void Function(String deviceCode, String accessCode) onOpenConnect;
   final double bottomInset;
 
   @override
@@ -47,10 +47,28 @@ class _RentalRunTabState extends State<RentalRunTab> {
   Future<void> _requestConnection(RentalRecord record) async {
     setState(() => _requesting = record.orderId);
     try {
-      await _payment.requestConnection(record.orderId);
+      if (record.customerToken.isEmpty) {
+        widget.onOpenConnect('', '');
+        return;
+      }
+      await _payment.requestConnection(record.orderId, record.customerToken);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ส่งคำขอไป Telegram แล้ว กรุณารอข้อมูลจากแอดมิน แล้วกรอกในเมนู Connect')));
-      widget.onOpenConnect();
+      widget.onOpenConnect('', '');
+      for (var attempt = 0; attempt < 120 && mounted; attempt++) {
+        await Future<void>.delayed(const Duration(seconds: 5));
+        if (!mounted) return;
+        try {
+          final info = await _payment.getConnection(record.orderId, record.customerToken);
+          if (info.ready) {
+            widget.onOpenConnect(info.deviceCode, info.accessCode);
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ได้รับข้อมูลจากแอดมินแล้ว กำลังเชื่อมเครื่องอัตโนมัติ')));
+            return;
+          }
+        } catch (_) {
+          // The customer can continue using Connect manually while polling retries.
+        }
+      }
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$error')));
     } finally {

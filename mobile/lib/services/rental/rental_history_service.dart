@@ -13,6 +13,7 @@ class RentalRecord {
     required this.totalBaht,
     required this.paymentMethod,
     required this.startedAt,
+    this.customerToken = '',
   });
 
   final String orderId;
@@ -24,6 +25,7 @@ class RentalRecord {
   final int totalBaht;
   final String paymentMethod;
   final DateTime startedAt;
+  final String customerToken;
 
   DateTime get connectAvailableAt => startedAt.add(const Duration(minutes: 5));
 
@@ -37,6 +39,7 @@ class RentalRecord {
         'totalBaht': totalBaht,
         'paymentMethod': paymentMethod,
         'startedAt': startedAt.toIso8601String(),
+        'customerToken': customerToken,
       };
 
   factory RentalRecord.fromJson(Map<String, dynamic> json) => RentalRecord(
@@ -49,6 +52,7 @@ class RentalRecord {
         totalBaht: (json['totalBaht'] as num?)?.toInt() ?? 0,
         paymentMethod: '${json['paymentMethod'] ?? ''}',
         startedAt: DateTime.tryParse('${json['startedAt'] ?? ''}') ?? DateTime.now(),
+        customerToken: '${json['customerToken'] ?? ''}',
       );
 }
 

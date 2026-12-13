@@ -23,10 +23,16 @@ class ConnectTab extends ConsumerStatefulWidget {
     super.key,
     required this.onConnect,
     required this.bottomInset,
+    this.initialDeviceCode = '',
+    this.initialAccessCode = '',
+    this.autoConnect = false,
   });
 
   final SessionLauncher onConnect;
   final double bottomInset;
+  final String initialDeviceCode;
+  final String initialAccessCode;
+  final bool autoConnect;
 
   @override
   ConsumerState<ConnectTab> createState() => _ConnectTabState();
@@ -55,6 +61,15 @@ class _ConnectTabState extends ConsumerState<ConnectTab> {
     super.initState();
     _deviceIdCtrl.addListener(_formatDeviceIdField);
     _accessCodeCtrl.addListener(_normalizeAccessCodeField);
+    if (widget.initialDeviceCode.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _deviceIdCtrl.text = widget.initialDeviceCode;
+        _accessCodeCtrl.text = widget.initialAccessCode;
+        setState(() => _showPasswordField = true);
+        if (widget.autoConnect) _connectNow();
+      });
+    }
   }
 
   @override

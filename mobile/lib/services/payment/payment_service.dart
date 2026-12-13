@@ -18,6 +18,7 @@ class RentalOrder {
     required this.status,
     this.promptPayPayload,
     this.message,
+    this.customerToken = '',
   });
 
   final String id;
@@ -32,6 +33,7 @@ class RentalOrder {
   final String status;
   final String? promptPayPayload;
   final String? message;
+  final String customerToken;
 
   factory RentalOrder.fromJson(Map<String, dynamic> json) => RentalOrder(
         id: '${json['id'] ?? ''}',
@@ -46,6 +48,7 @@ class RentalOrder {
         status: '${json['status'] ?? 'pending'}',
         promptPayPayload: json['promptPayPayload'] as String?,
         message: json['message'] as String?,
+        customerToken: '${json['customerToken'] ?? ''}',
       );
 }
 
@@ -109,17 +112,34 @@ class PaymentService {
     return RentalOrder.fromJson(_data(response));
   }
 
-  Future<void> requestConnection(String orderId) async {
+  Future<void> requestConnection(String orderId, String customerToken) async {
     if (!isConfigured) {
       throw const PaymentException('ยังไม่ได้ตั้งค่า backend สำหรับการชำระเงิน');
     }
-    final response = await _dio.postUri(_uri('/api/orders/$orderId/connection-request'));
+    final response = await _dio.postUri(
+      _uri('/api/orders/$orderId/connection-request'),
+      options: Options(headers: {'x-customer-token': customerToken}),
+    );
     final raw = response.data;
     if (raw is Map && raw['ok'] == true) return;
     throw PaymentException(
       raw is Map && raw['error'] is String
           ? raw['error'] as String
           : 'ส่งคำขอข้อมูลเชื่อมต่อไม่สำเร็จ',
+    );
+  }
+
+  Future<ConnectionInfo> getConnection(String orderId, String customerToken) async {
+    if (!isConfigured) throw const PaymentException('ยังไม่ได้ตั้งค่า backend สำหรับการชำระเงิน');
+    final response = await _dio.getUri(
+      _uri('/api/orders/$orderId/connection'),
+      options: Options(headers: {'x-customer-token': customerToken}),
+    );
+    final data = _data(response);
+    return ConnectionInfo(
+      status: '${data['status'] ?? 'none'}',
+      deviceCode: '${data['deviceCode'] ?? ''}',
+      accessCode: '${data['accessCode'] ?? ''}',
     );
   }
 
@@ -135,6 +155,14 @@ class PaymentService {
       throw const PaymentException('รูปแบบข้อมูลจาก payment backend ไม่ถูกต้อง');
     }
   }
+}
+
+class ConnectionInfo {
+  const ConnectionInfo({required this.status, this.deviceCode = '', this.accessCode = ''});
+  final String status;
+  final String deviceCode;
+  final String accessCode;
+  bool get ready => status == 'ready' && deviceCode.length == 9 && accessCode.isNotEmpty;
 }
 
 class PaymentException implements Exception {

@@ -128,6 +128,7 @@ class _RentalCheckoutPageState extends State<RentalCheckoutPage> {
       totalBaht: order.totalBaht,
       paymentMethod: order.paymentMethod,
       startedAt: DateTime.now(),
+      customerToken: order.customerToken.isNotEmpty ? order.customerToken : _order?.customerToken ?? '',
     ));
     if (mounted) Navigator.of(context).pop(true);
   }

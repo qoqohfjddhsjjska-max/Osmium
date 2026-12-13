@@ -69,6 +69,9 @@ class _HomeShellState extends ConsumerState<HomeShell>
   bool _remoteSessionOpen = false;
   bool _checkingForUpdate = false;
   MobileUpdate? _pendingUpdate;
+  String _connectDeviceCode = '';
+  String _connectAccessCode = '';
+  int _connectNonce = 0;
 
   @override
   void dispose() {
@@ -332,6 +335,16 @@ class _HomeShellState extends ConsumerState<HomeShell>
 
   void _openConnectTab() => _selectTab(2);
   void _openRunTab() => _selectTab(1);
+  void _openConnectWithCredentials(String deviceCode, String accessCode) {
+    if (deviceCode.isNotEmpty && accessCode.isNotEmpty) {
+      setState(() {
+        _connectDeviceCode = deviceCode;
+        _connectAccessCode = accessCode;
+        _connectNonce++;
+      });
+    }
+    _selectTab(2);
+  }
   void _openMeTab() => _selectTab(3);
 
   @override
@@ -386,12 +399,16 @@ class _HomeShellState extends ConsumerState<HomeShell>
                     bottomInset: navBarReserve,
                   ),
                   RentalRunTab(
-                    onOpenConnect: _openConnectTab,
+                    onOpenConnect: _openConnectWithCredentials,
                     bottomInset: navBarReserve,
                   ),
                   ConnectTab(
+                    key: ValueKey(_connectNonce),
                     onConnect: _openSession,
                     bottomInset: navBarReserve,
+                    initialDeviceCode: _connectDeviceCode,
+                    initialAccessCode: _connectAccessCode,
+                    autoConnect: _connectDeviceCode.isNotEmpty && _connectAccessCode.isNotEmpty,
                   ),
                   MeTab(bottomInset: navBarReserve,
                     messageEntry: MessageCenterEntry(center: _messageCenter, onTap: _openMessageCenter)),
