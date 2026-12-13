@@ -10,7 +10,7 @@ import 'package:osmium_mobile/ui/shared/osmium_ui_kit.dart';
 class RentalRunTab extends StatefulWidget {
   const RentalRunTab({super.key, required this.onOpenConnect, required this.bottomInset});
 
-  final void Function(String deviceCode, String accessCode) onOpenConnect;
+  final Future<void> Function(String deviceCode, String accessCode) onOpenConnect;
   final double bottomInset;
 
   @override
@@ -48,27 +48,16 @@ class _RentalRunTabState extends State<RentalRunTab> {
     setState(() => _requesting = record.orderId);
     try {
       if (record.customerToken.isEmpty) {
-        widget.onOpenConnect('', '');
+        await widget.onOpenConnect('', '');
         return;
       }
-      await _payment.requestConnection(record.orderId, record.customerToken);
+      final info = await _payment.getConnection(record.orderId, record.customerToken);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ส่งคำขอไป Telegram แล้ว กรุณารอข้อมูลจากแอดมิน แล้วกรอกในเมนู Connect')));
-      widget.onOpenConnect('', '');
-      for (var attempt = 0; attempt < 120 && mounted; attempt++) {
-        await Future<void>.delayed(const Duration(seconds: 5));
-        if (!mounted) return;
-        try {
-          final info = await _payment.getConnection(record.orderId, record.customerToken);
-          if (!mounted) return;
-          if (info.ready) {
-            widget.onOpenConnect(info.deviceCode, info.accessCode);
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ได้รับข้อมูลจากแอดมินแล้ว กำลังเชื่อมเครื่องอัตโนมัติ')));
-            return;
-          }
-        } catch (_) {
-          // The customer can continue using Connect manually while polling retries.
-        }
+      if (info.ready) {
+        await widget.onOpenConnect(info.deviceCode, info.accessCode);
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('พบข้อมูลจากแอดมินแล้ว กำลังเชื่อมเครื่องอัตโนมัติ')));
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ยังไม่มีข้อมูลเชื่อมต่อจากแอดมิน กรุณารอให้แอดมินกรอกข้อมูลในหน้าเว็บไซต์ก่อน')));
       }
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$error')));

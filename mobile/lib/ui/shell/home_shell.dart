@@ -335,7 +335,14 @@ class _HomeShellState extends ConsumerState<HomeShell>
 
   void _openConnectTab() => _selectTab(2);
   void _openRunTab() => _selectTab(1);
-  void _openConnectWithCredentials(String deviceCode, String accessCode) {
+  Future<void> _openConnectWithCredentials(String deviceCode, String accessCode) async {
+    final app = ref.read(appControllerProvider);
+    if (!app.isLoggedIn) {
+      final loggedIn = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(builder: (_) => const LoginPage()),
+      );
+      if (loggedIn != true || !mounted || !app.isLoggedIn) return;
+    }
     if (deviceCode.isNotEmpty && accessCode.isNotEmpty) {
       setState(() {
         _connectDeviceCode = deviceCode;

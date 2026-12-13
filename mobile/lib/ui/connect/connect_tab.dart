@@ -141,6 +141,10 @@ class _ConnectTabState extends ConsumerState<ConnectTab> {
       return;
     }
     final app = ref.read(appControllerProvider);
+    if (!app.isLoggedIn) {
+      setState(() => _error = 'กรุณาสมัครหรือล็อกอินบัญชี Osmium ก่อนเชื่อมเครื่อง');
+      return;
+    }
     final matched = app.findAccountDevice(digits);
     final accessCode = DeviceIdentity.normalizeAccessCode(_accessCodeCtrl.text);
     final sameAccount = matched != null && accessCode.isEmpty;
