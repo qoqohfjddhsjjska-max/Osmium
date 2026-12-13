@@ -72,3 +72,129 @@ jobs:
           name: Osmium-Windows-Client-${{ env.TARGET_RID }}-single-exe
           path: Osmium-Windows-Client-${{ env.TARGET_RID }}.exe
           if-no-files-found: error
+
+      - name: Split single executable for reliable download
+        shell: pwsh
+        run: |
+          $source = "Osmium-Windows-Client-$env:TARGET_RID.exe"
+          $bytes = [IO.File]::ReadAllBytes($source)
+          $chunkSize = 16MB
+          for ($index = 0; $index -lt [math]::Ceiling($bytes.Length / $chunkSize); $index++) {
+            $start = $index * $chunkSize
+            $length = [math]::Min($chunkSize, $bytes.Length - $start)
+            $part = New-Object byte[] $length
+            [Array]::Copy($bytes, $start, $part, 0, $length)
+            [IO.File]::WriteAllBytes(("Osmium-Windows-Client-$env:TARGET_RID.part-{0:D2}" -f $index), $part)
+          }
+
+      - name: Upload executable part 00
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}-part-00
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.part-00
+          if-no-files-found: error
+
+      - name: Upload executable part 01
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}-part-01
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.part-01
+          if-no-files-found: error
+
+      - name: Upload executable part 02
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}-part-02
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.part-02
+          if-no-files-found: error
+
+      - name: Upload executable part 03
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}-part-03
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.part-03
+          if-no-files-found: error
+
+      - name: Upload executable part 04
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}-part-04
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.part-04
+          if-no-files-found: error
+
+      - name: Upload executable part 05
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}-part-05
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.part-05
+          if-no-files-found: error
+
+      - name: Upload executable part 06
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}-part-06
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.part-06
+          if-no-files-found: error
+
+      - name: Upload executable part 07
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}-part-07
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.part-07
+          if-no-files-found: error
+
+      - name: Upload executable part 08
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}-part-08
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.part-08
+          if-no-files-found: error
+
+      - name: Upload executable part 09
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}-part-09
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.part-09
+          if-no-files-found: error
+
+      - name: Upload executable part 10
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}-part-10
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.part-10
+          if-no-files-found: error
+
+      - name: Upload executable part 11
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}-part-11
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.part-11
+          if-no-files-found: error
+
+      - name: Upload executable part 12
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}-part-12
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.part-12
+          if-no-files-found: error
+
+      - name: Upload executable part 13
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}-part-13
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.part-13
+          if-no-files-found: error
+
+      - name: Upload executable part 14
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}-part-14
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.part-14
+          if-no-files-found: error
+
+      - name: Upload executable part 15
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}-part-15
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.part-15
+          if-no-files-found: error
