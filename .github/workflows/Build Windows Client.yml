@@ -197,4 +197,4 @@ jobs:
         with:
           name: Osmium-Windows-Client-${{ env.TARGET_RID }}-part-15
           path: Osmium-Windows-Client-${{ env.TARGET_RID }}.part-15
-          if-no-files-found: error
+          if-no-files-found: ignore
