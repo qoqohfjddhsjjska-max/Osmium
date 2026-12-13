@@ -60,6 +60,7 @@ class _RentalRunTabState extends State<RentalRunTab> {
         if (!mounted) return;
         try {
           final info = await _payment.getConnection(record.orderId, record.customerToken);
+          if (!mounted) return;
           if (info.ready) {
             widget.onOpenConnect(info.deviceCode, info.accessCode);
             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ได้รับข้อมูลจากแอดมินแล้ว กำลังเชื่อมเครื่องอัตโนมัติ')));
