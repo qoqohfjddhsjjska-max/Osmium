@@ -40,6 +40,8 @@ class ShopDevice {
 
   String get _normalizedSpec => spec.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
 
+  String get _normalizedName => name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+
   bool _hasCpu(String compactCpu) {
     final value = _normalizedSpec;
     return value.contains(compactCpu) ||
@@ -62,11 +64,16 @@ class ShopDevice {
   String get priceLabel => '$hourlyPriceBaht฿/ชม.';
 
   bool get supportsGta6 {
-    final value = _normalizedSpec;
-    final cpu = _hasCpu('ryzen79800x3d');
-    final gpu = value.contains('rtx5070') || value.contains('rx9060xt');
-    final ssd = value.contains('ssd') && (value.contains('1tb') || value.contains('1000gb'));
-    return cpu && gpu && ssd;
+    const eligibleNames = <String>{
+      'x3d00',
+      'x3d01',
+      'x3d02',
+      'x3d03',
+      'x3d08',
+      'x3d09',
+      'tm049800x3d',
+    };
+    return eligibleNames.contains(_normalizedName);
   }
 
   factory ShopDevice.fromJson(Map<String, dynamic> json, String source) {
@@ -191,7 +198,7 @@ class ShopService {
     final devices = await fetchDevices();
     final gta6Devices = devices.where((device) => device.supportsGta6).toList();
     return [
-      ShopGame(id: 'gta6', title: 'GTA 6', imageUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=85', devices: gta6Devices),
+      ShopGame(id: 'gta6', title: 'GTA 6', imageUrl: 'assets/images/gta6_cover.jpg', devices: gta6Devices),
       ShopGame(id: 'gtav', title: 'GTAV', imageUrl: 'https://cdn.cloudflare.steamstatic.com/steam/apps/271590/header.jpg', devices: devices),
       ShopGame(id: 'rdr2', title: 'Red Dead Redemption 2', imageUrl: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg', devices: devices),
       ShopGame(id: 'cyberpunk2077', title: 'Cyberpunk 2077', imageUrl: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg', devices: devices),

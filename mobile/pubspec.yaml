@@ -45,6 +45,7 @@ flutter:
   assets:
     - assets/licenses/
     - assets/images/osmium_logo.png
+    - assets/images/gta6_cover.jpg
     - path: assets/images/osmium_launch_atlas.webp
       platforms:
         - android

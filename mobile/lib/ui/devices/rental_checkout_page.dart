@@ -35,6 +35,14 @@ class _RentalCheckoutPageState extends State<RentalCheckoutPage> {
   bool _busy = false;
   String? _error;
 
+  bool get _isGta6 => widget.game.id == 'gta6';
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isGta6) _hours = 3;
+  }
+
   int get _total => _hours * widget.device.hourlyPriceBaht;
 
   @override
@@ -44,6 +52,10 @@ class _RentalCheckoutPageState extends State<RentalCheckoutPage> {
   }
 
   Future<void> _createOrder() async {
+    if (_isGta6 && _hours < 3) {
+      setState(() => _error = 'GTA6 ต้องเช่าขั้นต่ำ 3 ชั่วโมง เนื่องจากอาจใช้เวลาติดตั้งเกมถึง 2 ชั่วโมง');
+      return;
+    }
     if (!_payment.isConfigured) {
       setState(() => _error = 'ระบบชำระเงินยังไม่พร้อมใช้งาน กรุณาตั้งค่า payment backend ก่อน');
       return;
@@ -153,9 +165,13 @@ class _RentalCheckoutPageState extends State<RentalCheckoutPage> {
           const SizedBox(height: 14),
           if (order == null) ...[
             Text('เลือกจำนวนชั่วโมง', style: _heading(context, 17)),
+            if (_isGta6) ...[
+              const SizedBox(height: 6),
+              Text('GTA6 ต้องเช่าขั้นต่ำ 3 ชั่วโมง เพราะเครื่องอาจต้องใช้เวลาติดตั้งเกมประมาณ 2 ชั่วโมง', style: _muted(context)),
+            ],
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
-              for (var hours = 2; hours <= 12; hours++)
+              for (var hours = _isGta6 ? 3 : 2; hours <= 12; hours++)
                 ChoiceChip(label: Text('$hours ชม.'), selected: _hours == hours, onSelected: (_) => setState(() => _hours = hours)),
             ]),
             const SizedBox(height: 18),
