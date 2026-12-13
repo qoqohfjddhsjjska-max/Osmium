@@ -104,6 +104,8 @@ class ShopService {
   ShopService({Dio? dio}) : _dio = dio ?? Dio();
   final Dio _dio;
 
+  static const _requestTimeout = Duration(seconds: 10);
+
   static const _shops = <({String host, String code, String name})>[
     (host: 'https://corestation.cusmo84.online', code: 'CASBCS811917', name: 'CoreStation'),
     (host: 'https://toolman.cusmo84.online', code: 'GKNAYJ907680', name: 'Toolman'),
@@ -153,18 +155,25 @@ class ShopService {
       options: Options(
         responseType: ResponseType.plain,
         headers: {'Accept': 'application/json, text/html', 'User-Agent': 'Osmium Mobile', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'},
-        sendTimeout: const Duration(seconds: 8),
-        receiveTimeout: const Duration(seconds: 8),
+        sendTimeout: _requestTimeout,
+        receiveTimeout: _requestTimeout,
         validateStatus: (status) => status != null && status < 500,
       ),
     );
     final raw = response.data ?? '';
+    if (response.statusCode != 200 || raw.trim().isEmpty) {
+      throw StateError('shop status endpoint returned ${response.statusCode ?? 0}');
+    }
     var html = raw;
     try {
       final decoded = jsonDecode(raw);
       if (decoded is Map && decoded['html'] is String) html = decoded['html'] as String;
     } catch (_) {}
-    return _parseDeviceCards(html, shop.name);
+    final devices = _parseDeviceCards(html, shop.name);
+    if (devices.isEmpty) {
+      throw StateError('shop status endpoint returned no device cards');
+    }
+    return devices;
   }
 
   Future<List<ShopDevice>> fetchDevices() async {

@@ -35,13 +35,14 @@ class _DevicesTabState extends State<DevicesTab> with WidgetsBindingObserver {
   final _service = ShopService();
   late Future<List<ShopGame>> _shopFuture;
   Timer? _refreshTimer;
+  bool _refreshInFlight = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _shopFuture = _service.fetchShop();
-    _refreshTimer = Timer.periodic(const Duration(seconds: 60), (_) => _refresh(silent: true));
+    _refreshTimer = Timer.periodic(const Duration(seconds: 15), (_) => _refresh(silent: true));
   }
 
   @override
@@ -50,12 +51,15 @@ class _DevicesTabState extends State<DevicesTab> with WidgetsBindingObserver {
   }
 
   Future<void> _refresh({bool silent = false}) async {
-    if (!mounted) return;
+    if (!mounted || _refreshInFlight) return;
+    _refreshInFlight = true;
     setState(() => _shopFuture = _service.fetchShop());
     try {
       await _shopFuture;
     } catch (_) {
       if (!silent && mounted) rethrow;
+    } finally {
+      _refreshInFlight = false;
     }
   }
 
