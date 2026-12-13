@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'package:osmium_mobile/core/theme/osmium_theme.dart';
 import 'package:osmium_mobile/services/payment/payment_service.dart';
 import 'package:osmium_mobile/services/rental/rental_history_service.dart';
 import 'package:osmium_mobile/ui/shared/osmium_ui_kit.dart';
