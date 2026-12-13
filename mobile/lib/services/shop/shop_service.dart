@@ -34,25 +34,36 @@ class ShopDevice {
       return 'กำลังถูกเช่า';
     }
     if (value.contains('offline') || value.contains('ปิด')) return 'ออฟไลน์';
-    if (status.trim().isEmpty) return 'ไม่ทราบสถานะ';
+    if (status.trim().isEmpty || value == 'unknown') return 'ไม่ทราบสถานะ';
     return status;
   }
 
+  String get _normalizedSpec => spec.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+
+  bool _hasCpu(String compactCpu) {
+    final value = _normalizedSpec;
+    return value.contains(compactCpu) ||
+        (compactCpu == 'ryzen79850x3d' && value.contains('r79850x3d')) ||
+        (compactCpu == 'ryzen79800x3d' && value.contains('r79800x3d')) ||
+        (compactCpu == 'ryzen77800x3d' && value.contains('r77800x3d')) ||
+        (compactCpu == 'ryzen55500x3d' && value.contains('r55500x3d'));
+  }
+
   int get hourlyPriceBaht {
-    final value = spec.toLowerCase().replaceAll(' ', '');
-    final evening = DateTime.now().hour >= 16 || DateTime.now().hour < 7;
-    if (value.contains('ryzen79850x3d')) return evening ? 45 : 40;
-    if (value.contains('ryzen79800x3d')) return evening ? 35 : 25;
-    if (value.contains('ryzen77800x3d')) return evening ? 30 : 23;
-    if (value.contains('ryzen55500x3d')) return evening ? 27 : 19;
+    final bangkokHour = DateTime.now().toUtc().add(const Duration(hours: 7)).hour;
+    final evening = bangkokHour >= 16 || bangkokHour < 7;
+    if (_hasCpu('ryzen79850x3d')) return evening ? 45 : 40;
+    if (_hasCpu('ryzen79800x3d')) return evening ? 35 : 25;
+    if (_hasCpu('ryzen77800x3d')) return evening ? 30 : 23;
+    if (_hasCpu('ryzen55500x3d')) return evening ? 27 : 19;
     return evening ? 25 : 17;
   }
 
   String get priceLabel => '$hourlyPriceBaht฿/ชม.';
 
   bool get supportsGta6 {
-    final value = spec.toLowerCase().replaceAll(' ', '');
-    final cpu = value.contains('ryzen79800x3d');
+    final value = _normalizedSpec;
+    final cpu = _hasCpu('ryzen79800x3d');
     final gpu = value.contains('rtx5070') || value.contains('rx9060xt');
     final ssd = value.contains('ssd') && (value.contains('1tb') || value.contains('1000gb'));
     return cpu && gpu && ssd;
@@ -62,17 +73,13 @@ class ShopDevice {
     String read(List<String> keys, [String fallback = '']) {
       for (final key in keys) {
         final value = json[key];
-        if (value != null && value.toString().trim().isNotEmpty) {
-          return value.toString().trim();
-        }
+        if (value != null && value.toString().trim().isNotEmpty) return value.toString().trim();
       }
       return fallback;
     }
 
     final rawPrices = json['prices'];
-    final prices = rawPrices is List
-        ? rawPrices.map((value) => value.toString()).toList()
-        : <String>[];
+    final prices = rawPrices is List ? rawPrices.map((value) => value.toString()).toList() : <String>[];
     return ShopDevice(
       id: read(['id', 'device_id', 'machine_id', 'uuid'], source),
       name: read(['name', 'device_name', 'machine_name', 'title'], 'เครื่องเช่า'),
@@ -85,53 +92,33 @@ class ShopDevice {
 }
 
 class ShopGame {
-  const ShopGame({
-    required this.id,
-    required this.title,
-    required this.imageUrl,
-    required this.devices,
-  });
-
+  const ShopGame({required this.id, required this.title, required this.imageUrl, required this.devices});
   final String id;
   final String title;
   final String imageUrl;
   final List<ShopDevice> devices;
-
   bool get hasAvailableDevice => devices.any((device) => device.isAvailable);
 }
 
 class ShopService {
   ShopService({Dio? dio}) : _dio = dio ?? Dio();
-
   final Dio _dio;
-
-  static const _fallbackDevices = <ShopDevice>[
-    ShopDevice(
-      id: 'demo-core-01',
-      name: 'ตัวอย่างเครื่องเช่า',
-      spec: 'ยังเชื่อมต่อข้อมูลร้านไม่ได้',
-      status: 'unknown',
-      source: 'ข้อมูลตัวอย่าง',
-      prices: [],
-    ),
-  ];
 
   static const _shops = <({String host, String code, String name})>[
     (host: 'https://corestation.cusmo84.online', code: 'CASBCS811917', name: 'CoreStation'),
     (host: 'https://toolman.cusmo84.online', code: 'GKNAYJ907680', name: 'Toolman'),
-    (host: 'https://franc-ddc.cusmo84.online', code: 'SHHSZU817467', name: 'Franc DDC'),
+    (host: 'https://franc-ddc.cusmo84.online', code: 'FCASBCS811917', name: 'Franc DDC'),
   ];
 
-  String _stripHtml(String value) {
-    var text = value
-        .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), ' · ')
-        .replaceAll(RegExp(r'<[^>]*>'), ' ')
-        .replaceAll('&nbsp;', ' ')
-        .replaceAll('&amp;', '&')
-        .replaceAll('&quot;', '"')
-        .replaceAll('&#39;', "'");
-    return text.replaceAll(RegExp(r'\s+'), ' ').trim();
-  }
+  String _stripHtml(String value) => value
+      .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), ' · ')
+      .replaceAll(RegExp(r'<[^>]*>'), ' ')
+      .replaceAll('&nbsp;', ' ')
+      .replaceAll('&amp;', '&')
+      .replaceAll('&quot;', '"')
+      .replaceAll('&#39;', "'")
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
 
   String _attr(String html, String attribute) {
     final match = RegExp('''$attribute\\s*=\\s*["']([^"']*)["']''', caseSensitive: false).firstMatch(html);
@@ -139,75 +126,56 @@ class ShopService {
   }
 
   List<ShopDevice> _parseDeviceCards(String html, String source) {
-    final cards = RegExp(
-      r'''<article[^>]*class=["'][^"']*dev-card[^"']*["'][^>]*>([\s\S]*?)</article>''',
-      caseSensitive: false,
-    ).allMatches(html);
+    final cards = RegExp(r'''<article[^>]*class=["'][^"']*dev-card[^"']*["'][^>]*>([\s\S]*?)</article>''', caseSensitive: false).allMatches(html);
     final devices = <ShopDevice>[];
     for (var index = 0; index < cards.length; index++) {
       final card = cards.elementAt(index).group(0) ?? '';
       final body = cards.elementAt(index).group(1) ?? '';
       final nameMatch = RegExp(r'''class=["'][^"']*dev-name-on-photo[^"']*["'][^>]*>([\s\S]*?)</''', caseSensitive: false).firstMatch(body);
       final name = _stripHtml(nameMatch?.group(1) ?? 'เครื่อง ${index + 1}');
-      final status = _attr(card, 'data-dev-status');
-
+      var status = _attr(card, 'data-dev-status');
+      if (status.isEmpty) {
+        final statusMatch = RegExp(r'''class=["'][^"']*dev-status[^"']*["'][^>]*>([\s\S]*?)</''', caseSensitive: false).firstMatch(body);
+        status = _stripHtml(statusMatch?.group(1) ?? 'unknown');
+      }
       final specBlock = RegExp(r'''class=["'][^"']*dev-specs[^"']*["'][^>]*>([\s\S]*?)</ul>''', caseSensitive: false).firstMatch(body)?.group(1) ?? '';
-      final specs = RegExp(r'''<li[^>]*>([\s\S]*?)</li>''', caseSensitive: false)
-          .allMatches(specBlock)
-          .map((match) => _stripHtml(match.group(1) ?? ''))
-          .where((value) => value.isNotEmpty)
-          .toList();
-
-      final prices = RegExp(r'''<div[^>]*class=["'][^"']*dev-price-box[^"']*["'][^>]*>([\s\S]*?)(?=<div[^>]*class=["'][^"']*dev-price-box|</div>\s*</div>\s*</div>)''', caseSensitive: false)
-          .allMatches(body)
-          .map((match) => _stripHtml(match.group(1) ?? ''))
-          .where((value) => value.isNotEmpty)
-          .toList();
-
-      devices.add(ShopDevice(
-        id: '$source-$index',
-        name: name,
-        spec: specs.isEmpty ? 'ไม่พบข้อมูลสเปค' : specs.join(' · '),
-        status: status.isEmpty ? 'unknown' : status,
-        source: source,
-        prices: prices,
-      ));
+      final specs = RegExp(r'''<li[^>]*>([\s\S]*?)</li>''', caseSensitive: false).allMatches(specBlock).map((m) => _stripHtml(m.group(1) ?? '')).where((v) => v.isNotEmpty).toList();
+      final prices = RegExp(r'''<div[^>]*class=["'][^"']*dev-price-box[^"']*["'][^>]*>([\s\S]*?)(?=<div[^>]*class=["'][^"']*dev-price-box|</div>\s*</div>\s*</div>)''', caseSensitive: false).allMatches(body).map((m) => _stripHtml(m.group(1) ?? '')).where((v) => v.isNotEmpty).toList();
+      devices.add(ShopDevice(id: '$source-$index', name: name, spec: specs.isEmpty ? 'ไม่พบข้อมูลสเปค' : specs.join(' · '), status: status.isEmpty ? 'unknown' : status, source: source, prices: prices));
     }
     return devices;
   }
 
+  Future<List<ShopDevice>> _fetchShopDevices(({String host, String code, String name}) shop) async {
+    final response = await _dio.get<String>(
+      '${shop.host}/api/tenant_login_devices.php',
+      queryParameters: {'shop': shop.code, '_ts': DateTime.now().millisecondsSinceEpoch},
+      options: Options(
+        responseType: ResponseType.plain,
+        headers: {'Accept': 'application/json, text/html', 'User-Agent': 'Osmium Mobile', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'},
+        sendTimeout: const Duration(seconds: 8),
+        receiveTimeout: const Duration(seconds: 8),
+        validateStatus: (status) => status != null && status < 500,
+      ),
+    );
+    final raw = response.data ?? '';
+    var html = raw;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map && decoded['html'] is String) html = decoded['html'] as String;
+    } catch (_) {}
+    return _parseDeviceCards(html, shop.name);
+  }
+
   Future<List<ShopDevice>> fetchDevices() async {
-    final result = <ShopDevice>[];
-    for (final shop in _shops) {
+    final results = await Future.wait(_shops.map((shop) async {
       try {
-        final response = await _dio.get<String>(
-          '${shop.host}/api/tenant_login_devices.php',
-          queryParameters: {'shop': shop.code},
-          options: Options(
-            responseType: ResponseType.plain,
-            headers: {'Accept': 'application/json, text/html', 'User-Agent': 'Osmium Mobile'},
-            sendTimeout: const Duration(seconds: 8),
-            receiveTimeout: const Duration(seconds: 8),
-            validateStatus: (status) => status != null && status < 500,
-          ),
-        );
-        final raw = response.data ?? '';
-        var html = raw;
-        try {
-          final decoded = jsonDecode(raw);
-          if (decoded is Map) {
-            final embedded = decoded['html'];
-            if (embedded is String) html = embedded;
-          }
-        } catch (_) {
-          // Some tenants return the HTML fragment directly.
-        }
-        result.addAll(_parseDeviceCards(html, shop.name));
+        return await _fetchShopDevices(shop);
       } catch (_) {
-        // A tenant protected by Cloudflare or requiring a browser session is skipped.
+        return <ShopDevice>[];
       }
-    }
-    return result.isEmpty ? _fallbackDevices : result;
+    }));
+    return results.expand((devices) => devices).toList(growable: false);
   }
 
   Future<List<ShopGame>> fetchShop() async {

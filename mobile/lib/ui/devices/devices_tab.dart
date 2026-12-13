@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:osmium_mobile/core/theme/osmium_theme.dart';
@@ -27,19 +29,39 @@ class DevicesTab extends StatefulWidget {
   State<DevicesTab> createState() => _DevicesTabState();
 }
 
-class _DevicesTabState extends State<DevicesTab> {
+class _DevicesTabState extends State<DevicesTab> with WidgetsBindingObserver {
   final _service = ShopService();
   late Future<List<ShopGame>> _shopFuture;
+  Timer? _refreshTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _shopFuture = _service.fetchShop();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 60), (_) => _refresh(silent: true));
   }
 
-  Future<void> _refresh() async {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh(silent: true);
+  }
+
+  Future<void> _refresh({bool silent = false}) async {
+    if (!mounted) return;
     setState(() => _shopFuture = _service.fetchShop());
-    await _shopFuture;
+    try {
+      await _shopFuture;
+    } catch (_) {
+      if (!silent && mounted) rethrow;
+    }
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   Future<void> _chooseDevice(ShopGame game) async {
