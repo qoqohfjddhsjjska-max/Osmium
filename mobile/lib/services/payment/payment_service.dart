@@ -109,6 +109,20 @@ class PaymentService {
     return RentalOrder.fromJson(_data(response));
   }
 
+  Future<void> requestConnection(String orderId) async {
+    if (!isConfigured) {
+      throw const PaymentException('ยังไม่ได้ตั้งค่า backend สำหรับการชำระเงิน');
+    }
+    final response = await _dio.postUri(_uri('/api/orders/$orderId/connection-request'));
+    final raw = response.data;
+    if (raw is Map && raw['ok'] == true) return;
+    throw PaymentException(
+      raw is Map && raw['error'] is String
+          ? raw['error'] as String
+          : 'ส่งคำขอข้อมูลเชื่อมต่อไม่สำเร็จ',
+    );
+  }
+
   Map<String, dynamic> _data(Response response) {
     final raw = response.data;
     if (raw is Map && raw['ok'] == true && raw['data'] is Map) {

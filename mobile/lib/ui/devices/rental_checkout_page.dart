@@ -6,6 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import 'package:osmium_mobile/core/theme/osmium_theme.dart';
 import 'package:osmium_mobile/services/payment/payment_service.dart';
+import 'package:osmium_mobile/services/rental/rental_history_service.dart';
 import 'package:osmium_mobile/services/shop/shop_service.dart';
 import 'package:osmium_mobile/ui/shared/osmium_ui_kit.dart';
 
@@ -25,6 +26,7 @@ class RentalCheckoutPage extends StatefulWidget {
 
 class _RentalCheckoutPageState extends State<RentalCheckoutPage> {
   final _payment = PaymentService();
+  final _rentalHistory = RentalHistoryService();
   final _voucher = TextEditingController();
   int _hours = 2;
   String _method = 'promptpay';
@@ -86,7 +88,7 @@ class _RentalCheckoutPageState extends State<RentalCheckoutPage> {
     try {
       await _payment.uploadSlip(order.id, path);
       final confirmed = await _payment.confirmPromptPay(order.id);
-      if (mounted) setState(() => _order = confirmed);
+      await _saveRentalAndReturn(confirmed);
     } on Object catch (error) {
       if (mounted) setState(() => _error = '$error');
     } finally {
@@ -103,12 +105,31 @@ class _RentalCheckoutPageState extends State<RentalCheckoutPage> {
     });
     try {
       final updated = await _payment.redeemTrueMoney(order.id, _voucher.text);
-      if (mounted) setState(() => _order = updated);
+      if (updated.status == 'paid') {
+        await _saveRentalAndReturn(updated);
+      } else if (mounted) {
+        setState(() => _order = updated);
+      }
     } on Object catch (error) {
       if (mounted) setState(() => _error = '$error');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _saveRentalAndReturn(RentalOrder order) async {
+    await _rentalHistory.upsert(RentalRecord(
+      orderId: order.id,
+      gameId: order.gameId,
+      gameTitle: order.gameTitle,
+      deviceId: order.deviceId,
+      deviceName: order.deviceName,
+      hours: order.hours,
+      totalBaht: order.totalBaht,
+      paymentMethod: order.paymentMethod,
+      startedAt: DateTime.now(),
+    ));
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   @override

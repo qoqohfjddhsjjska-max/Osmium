@@ -14,6 +14,7 @@ class DevicesTab extends StatefulWidget {
     super.key,
     required this.onConnect,
     required this.onOpenConnect,
+    required this.onRentalConfirmed,
     this.onOpenMe,
     this.messageEntry,
     required this.bottomInset,
@@ -21,6 +22,7 @@ class DevicesTab extends StatefulWidget {
 
   final SessionLauncher onConnect;
   final VoidCallback onOpenConnect;
+  final VoidCallback onRentalConfirmed;
   final VoidCallback? onOpenMe;
   final Widget? messageEntry;
   final double bottomInset;
@@ -130,11 +132,12 @@ class _DevicesTabState extends State<DevicesTab> with WidgetsBindingObserver {
   }
 
   Future<void> _openCheckout(ShopGame game, ShopDevice device) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
+    final confirmed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
         builder: (_) => RentalCheckoutPage(game: game, device: device),
       ),
     );
+    if (confirmed == true && mounted) widget.onRentalConfirmed();
   }
 
   void _showMessage(String message) {

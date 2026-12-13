@@ -21,7 +21,7 @@ import 'package:osmium_mobile/ui/auth/qr_login_confirm_page.dart';
 import 'package:osmium_mobile/ui/connect/connect_tab.dart';
 import 'package:osmium_mobile/ui/devices/devices_tab.dart';
 import 'package:osmium_mobile/ui/me/me_tab.dart';
-import 'package:osmium_mobile/ui/quick_launch/quick_launch_tab.dart';
+import 'package:osmium_mobile/ui/rental/rental_run_tab.dart';
 import 'package:osmium_mobile/ui/session/remote_session_page.dart';
 import 'package:osmium_mobile/ui/messages/message_center_page.dart';
 import 'package:osmium_mobile/ui/shared/extended_display_invite_dialog.dart';
@@ -331,6 +331,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
   }
 
   void _openConnectTab() => _selectTab(2);
+  void _openRunTab() => _selectTab(1);
   void _openMeTab() => _selectTab(3);
 
   @override
@@ -351,7 +352,7 @@ class _HomeShellState extends ConsumerState<HomeShell>
     final colors = MiuixTheme.of(context).colors;
     final tabs = [
       (kind: _NavIconKind.devices, label: 'Shop'),
-      (kind: _NavIconKind.launch, label: context.l10n.tabLaunch),
+      (kind: _NavIconKind.launch, label: 'Run'),
       (kind: _NavIconKind.assist, label: context.l10n.tabConnect),
       (kind: _NavIconKind.me, label: context.l10n.tabMe),
     ];
@@ -379,12 +380,13 @@ class _HomeShellState extends ConsumerState<HomeShell>
                   DevicesTab(
                     onConnect: _openSession,
                     onOpenConnect: _openConnectTab,
+                    onRentalConfirmed: _openRunTab,
                     onOpenMe: _openMeTab,
                     messageEntry: MessageCenterEntry(center: _messageCenter, onTap: _openMessageCenter),
                     bottomInset: navBarReserve,
                   ),
-                  QuickLaunchTab(
-                    onConnect: _openSession,
+                  RentalRunTab(
+                    onOpenConnect: _openConnectTab,
                     bottomInset: navBarReserve,
                   ),
                   ConnectTab(
