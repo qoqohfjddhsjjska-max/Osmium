@@ -53,8 +53,18 @@ public sealed partial class ShopPage : Page
         await dialog.ShowAsync();
     }
 
-    public sealed record ShopCard(string Id, string Title, string Description)
+    public sealed class ShopCard
     {
+        public ShopCard(string id, string title, string description)
+        {
+            Id = id;
+            Title = title;
+            Description = description;
+        }
+
+        public string Id { get; set; }
+        public string Title { get; set; }
+        public string Description { get; set; }
         public string AvailableText => Description;
     }
 }
