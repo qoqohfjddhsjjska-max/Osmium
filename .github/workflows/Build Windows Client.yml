@@ -46,7 +46,14 @@ jobs:
 
       - name: Publish Windows Client
         shell: pwsh
-        run: dotnet publish src/Osmium.Client/Osmium.Client.csproj -c Release -p:Platform=$env:TARGET_PLATFORM -p:RuntimeIdentifier=$env:TARGET_RID --self-contained true --nologo -o client-publish
+        run: dotnet publish src/Osmium.Client/Osmium.Client.csproj -c Release -p:Platform=$env:TARGET_PLATFORM -p:RuntimeIdentifier=$env:TARGET_RID --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true --nologo -o client-publish
+
+      - name: Stage single executable
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem client-publish -Filter "Osmium.Client.exe" -File | Select-Object -First 1
+          if (-not $exe) { throw "Osmium.Client.exe was not produced" }
+          Copy-Item $exe.FullName "Osmium-Windows-Client-$env:TARGET_RID.exe" -Force
 
       - name: Package portable client
         shell: pwsh
@@ -57,4 +64,11 @@ jobs:
         with:
           name: Osmium-Windows-Client-${{ env.TARGET_RID }}
           path: Osmium-Windows-Client-${{ env.TARGET_RID }}.zip
+          if-no-files-found: error
+
+      - name: Upload single executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}-single-exe
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.exe
           if-no-files-found: error
