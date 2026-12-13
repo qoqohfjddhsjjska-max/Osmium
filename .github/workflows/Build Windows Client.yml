@@ -1,0 +1,60 @@
+name: Build Windows Client
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: Target Windows architecture
+        type: choice
+        required: false
+        default: x64
+        options:
+          - x64
+          - arm64
+
+permissions:
+  contents: read
+
+concurrency:
+  group: osmium-windows-client-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  build:
+    name: Build Osmium Windows Client
+    runs-on: windows-latest
+    env:
+      TARGET_PLATFORM: ${{ inputs.arch == 'arm64' && 'ARM64' || 'x64' }}
+      TARGET_RID: ${{ inputs.arch == 'arm64' && 'win-arm64' || 'win-x64' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build Windows Client
+        shell: pwsh
+        run: dotnet build src/Osmium.Client/Osmium.Client.csproj -c Release -p:Platform=$env:TARGET_PLATFORM -p:RuntimeIdentifier=$env:TARGET_RID --nologo
+
+      - name: Publish Windows Client
+        shell: pwsh
+        run: dotnet publish src/Osmium.Client/Osmium.Client.csproj -c Release -p:Platform=$env:TARGET_PLATFORM -p:RuntimeIdentifier=$env:TARGET_RID --self-contained true --nologo -o client-publish
+
+      - name: Package portable client
+        shell: pwsh
+        run: Compress-Archive -Path client-publish\* -DestinationPath "Osmium-Windows-Client-$env:TARGET_RID.zip"
+
+      - name: Upload portable client
+        uses: actions/upload-artifact@v4
+        with:
+          name: Osmium-Windows-Client-${{ env.TARGET_RID }}
+          path: Osmium-Windows-Client-${{ env.TARGET_RID }}.zip
+          if-no-files-found: error

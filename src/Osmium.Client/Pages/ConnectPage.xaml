@@ -1,0 +1,7 @@
+<Page x:Class="Osmium.Client.Pages.ConnectPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel Padding="32" Spacing="12">
+    <TextBlock Text="Connect" FontSize="32" FontWeight="SemiBold" />
+    <TextBlock Text="หน้าควบคุมเครื่องจะใช้ remote engine ของ Osmium และรับ Device Code/Access Code จาก ZoneXz โดยตรง" TextWrapping="Wrap" Opacity="0.72" />
+    <InfoBar IsOpen="True" Severity="Informational" Message="กำลังเตรียม session window และ native input สำหรับ Windows Client" />
+  </StackPanel>
+</Page>
