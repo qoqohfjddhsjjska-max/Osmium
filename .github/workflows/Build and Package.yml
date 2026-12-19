@@ -203,7 +203,7 @@ jobs:
 
       - name: Build Osmium.App
         shell: pwsh
-        run: dotnet publish src\Osmium.App\Osmium.App.csproj -c $env:BUILD_CONFIGURATION /p:Platform="$($env:TARGET_PLATFORM)" /p:RuntimeIdentifier="$($env:TARGET_RID)" --no-restore
+        run: dotnet publish src\Osmium.App\Osmium.App.csproj -c $env:BUILD_CONFIGURATION /p:Platform="$($env:TARGET_PLATFORM)" /p:RuntimeIdentifier="$($env:TARGET_RID)"
 
       - name: Locate and verify build output directory
         id: locate
