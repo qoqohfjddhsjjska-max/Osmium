@@ -5,10 +5,11 @@
     <StackPanel Spacing="16">
         <TextBlock Text="Run" Style="{StaticResource OsmiumPageTitleStyle}" />
         <TextBlock Text="ประวัติการเช่าและเครื่องที่พร้อมเชื่อมต่อ" Style="{StaticResource OsmiumSecondaryTextStyle}" TextWrapping="Wrap" />
-        <Border Style="{StaticResource OsmiumCardContainerStyle}" Padding="18">
+        <Border x:Name="RentalCard" Style="{StaticResource OsmiumCardContainerStyle}" Padding="18">
             <StackPanel Spacing="8">
-                <TextBlock Text="ยังไม่มีรายการเช่า" FontSize="18" FontWeight="SemiBold" />
-                <TextBlock Text="เมื่อคำสั่งซื้อได้รับการยืนยัน รายการเช่าจะแสดงที่หน้านี้ และจะเชื่อมกับ RemoteSession ของ Osmium โดยตรง" TextWrapping="Wrap" Style="{StaticResource OsmiumSecondaryTextStyle}" />
+                <TextBlock x:Name="RentalTitle" Text="ยังไม่มีรายการเช่า" FontSize="18" FontWeight="SemiBold" />
+                <TextBlock x:Name="RentalStatus" Text="เมื่อคำสั่งซื้อได้รับการยืนยัน รายการเช่าจะแสดงที่หน้านี้" TextWrapping="Wrap" Style="{StaticResource OsmiumSecondaryTextStyle}" />
+                <Button x:Name="ConnectButton" Content="ขอข้อมูลและเชื่อมเครื่อง" Click="ConnectButton_Click" Visibility="Collapsed" HorizontalAlignment="Left" />
             </StackPanel>
         </Border>
     </StackPanel>

@@ -191,6 +191,8 @@ public partial class App : Application
                 MainWindowInstance.ShowLaunchSplash();
             }
             MainWindowInstance.Activate();
+            if (CustomerMode.IsEnabled && !signedInAtLaunch)
+                MainWindowInstance.DispatcherQueue.TryEnqueue(MainWindowInstance.NavigateToAccount);
         }
 
         _ = InputDriverSetup.InstallMissingOnLaunchAsync();

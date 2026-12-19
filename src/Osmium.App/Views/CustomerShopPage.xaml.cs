@@ -50,8 +50,7 @@ public sealed partial class CustomerShopPage : Page
     private async void Rent_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: Product product }) return;
-        StatusText.Text = $"เลือก {product.Title} แล้ว — ขั้นตอนเลือกเครื่องและชำระเงินจะเชื่อมกับ ZoneXz ในชุดถัดไป";
-        StatusPanel.Visibility = Visibility.Visible;
+        Frame.Navigate(typeof(CustomerCheckoutPage), new CustomerCheckoutPage.ProductSelection(product.Id, product.Title));
         await Task.CompletedTask;
     }
 }
