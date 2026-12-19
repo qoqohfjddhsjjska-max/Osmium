@@ -31,6 +31,9 @@ public sealed partial class MainWindow : Window
     private DispatcherTimer? _remoteLockTimer;
     private string? _sidebarLocalMenuDeviceId;
     private readonly Dictionary<string, NavigationViewItem> _peerDeviceNavItems = new(StringComparer.Ordinal);
+    private NavigationViewItem? _customerShopItem;
+    private NavigationViewItem? _customerRunItem;
+    private NavigationViewItem? _customerConnectItem;
 
     public event Action? AutoStartChangedFromTray;
 
@@ -125,8 +128,16 @@ public sealed partial class MainWindow : Window
             _trayIcon = null;
         };
 
-        NavView.SelectedItem = GetDefaultDeviceNavItem();
-        InitializeLanNavigation();
+        if (CustomerMode.IsEnabled)
+        {
+            ConfigureCustomerNavigation();
+            ApplyLocalization();
+        }
+        else
+        {
+            NavView.SelectedItem = GetDefaultDeviceNavItem();
+            InitializeLanNavigation();
+        }
     }
 
     internal void ShowLaunchSplash()
@@ -150,6 +161,9 @@ public sealed partial class MainWindow : Window
 
     private NavigationViewItem GetDefaultDeviceNavItem()
     {
+        if (CustomerMode.IsEnabled && _customerShopItem != null)
+            return _customerShopItem;
+
         if (NavView?.MenuItems != null && !NavView.MenuItems.Contains(NavOverviewItem))
         {
             foreach (object item in NavView.MenuItems)
@@ -164,6 +178,36 @@ public sealed partial class MainWindow : Window
         }
 
         return NavOverviewItem;
+    }
+
+    private void ConfigureCustomerNavigation()
+    {
+        _customerShopItem = new NavigationViewItem
+        {
+            Tag = "CustomerShop",
+            Content = "Shop",
+            Icon = new FontIcon { Glyph = "\uE719", FontFamily = (FontFamily)Application.Current.Resources["FluentIconsFont"] }
+        };
+        _customerRunItem = new NavigationViewItem
+        {
+            Tag = "CustomerRun",
+            Content = "Run",
+            Icon = new FontIcon { Glyph = "\uE7C5", FontFamily = (FontFamily)Application.Current.Resources["FluentIconsFont"] }
+        };
+        _customerConnectItem = new NavigationViewItem
+        {
+            Tag = "RemoteConnect",
+            Content = "Connect",
+            Icon = new FontIcon { Glyph = "\uEABB", FontFamily = (FontFamily)Application.Current.Resources["FluentIconsFont"] }
+        };
+
+        NavView.MenuItems.Clear();
+        NavView.MenuItems.Add(_customerShopItem);
+        NavView.MenuItems.Add(_customerRunItem);
+        NavView.MenuItems.Add(_customerConnectItem);
+        NavView.FooterMenuItems.Clear();
+        NavView.FooterMenuItems.Add(NavAccountItem);
+        NavView.SelectedItem = _customerShopItem;
     }
 
     public bool IsDarkThemeActive => RootShellGrid.ActualTheme == ElementTheme.Dark;
@@ -187,6 +231,19 @@ public sealed partial class MainWindow : Window
     public void ApplyLocalization()
     {
         AppNameText.Text = Title = LocalizationService.GetString("App_Name");
+        if (CustomerMode.IsEnabled)
+        {
+            if (_customerShopItem != null) _customerShopItem.Content = "Shop";
+            if (_customerRunItem != null) _customerRunItem.Content = "Run";
+            if (_customerConnectItem != null) _customerConnectItem.Content = "Connect";
+            string customerAccountLabel = App.Engine.AccountService.IsLoggedIn &&
+                                          !string.IsNullOrWhiteSpace(App.Engine.AccountService.CurrentUsername)
+                ? App.Engine.AccountService.CurrentUsername
+                : "Account";
+            NavAccountText.Text = customerAccountLabel;
+            ToolTipService.SetToolTip(NavAccountItem, customerAccountLabel);
+            return;
+        }
         NavHeaderThisDevice.Content = LocalizationService.GetString("Nav_SectionThisDevice");
         NavHeaderRemote.Content = LocalizationService.GetString("Nav_SectionRemoteAssist");
         NavMessageCenterText.Text = LocalizationService.GetString("MessageCenter_Title");

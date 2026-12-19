@@ -1,0 +1,15 @@
+<Page
+    x:Class="Osmium.App.Views.CustomerRunPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="16">
+        <TextBlock Text="Run" Style="{StaticResource OsmiumPageTitleStyle}" />
+        <TextBlock Text="ประวัติการเช่าและเครื่องที่พร้อมเชื่อมต่อ" Style="{StaticResource OsmiumSecondaryTextStyle}" TextWrapping="Wrap" />
+        <Border Style="{StaticResource OsmiumCardContainerStyle}" Padding="18">
+            <StackPanel Spacing="8">
+                <TextBlock Text="ยังไม่มีรายการเช่า" FontSize="18" FontWeight="SemiBold" />
+                <TextBlock Text="เมื่อคำสั่งซื้อได้รับการยืนยัน รายการเช่าจะแสดงที่หน้านี้ และจะเชื่อมกับ RemoteSession ของ Osmium โดยตรง" TextWrapping="Wrap" Style="{StaticResource OsmiumSecondaryTextStyle}" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</Page>

@@ -342,6 +342,8 @@ public sealed partial class MainWindow : Window
 
         Type? pageType = tag switch
         {
+            "CustomerShop" => typeof(CustomerShopPage),
+            "CustomerRun" => typeof(CustomerRunPage),
             "DeviceOverview" => typeof(RemoteHomePage),
             var t when t.StartsWith("PeerDevice:", StringComparison.Ordinal) => typeof(PeerDevicePage),
             "RemoteConnect" => typeof(RemoteConnectPage),
@@ -386,6 +388,12 @@ public sealed partial class MainWindow : Window
 
     public void NavigateToLocalHome()
     {
+        if (CustomerMode.IsEnabled && _customerShopItem != null)
+        {
+            NavView.SelectedItem = _customerShopItem;
+            return;
+        }
+
         if (NavView.MenuItems.Contains(NavOverviewItem))
         {
             if (!Equals(NavView.SelectedItem, NavOverviewItem))
