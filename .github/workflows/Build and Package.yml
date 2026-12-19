@@ -242,6 +242,22 @@ jobs:
               }
           }
 
+          # Unpackaged WinUI 3 requires the self-contained Windows App SDK
+          # resource tree at runtime. Without it, XAML fails with
+          # Cannot locate resource ... Microsoft.UI.Xaml/Themeresources.xaml.
+          $xamlResourceDir = Join-Path $dir.FullName "Microsoft.UI.Xaml"
+          if (-not (Test-Path $xamlResourceDir -PathType Container)) {
+              Write-Output "::error::Missing Windows App SDK resource directory: $xamlResourceDir"
+              exit 1
+          }
+          $xamlResourceFiles = @(Get-ChildItem -LiteralPath $xamlResourceDir -Recurse -File -ErrorAction SilentlyContinue |
+              Where-Object { $_.Extension -in @('.pri', '.dll', '.mui') })
+          if ($xamlResourceFiles.Count -eq 0) {
+              Write-Output "::error::Microsoft.UI.Xaml resource directory is empty: $xamlResourceDir"
+              exit 1
+          }
+          Write-Output "Verified Windows App SDK resources: $($xamlResourceFiles.Count) files under $xamlResourceDir"
+
           Copy-Item -LiteralPath (Join-Path $dir.FullName "Osmium.exe") `
               -Destination (Join-Path $dir.FullName "Osmium.Windows.Client.exe") -Force
 

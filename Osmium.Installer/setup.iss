@@ -159,6 +159,9 @@ Name: "autostart";      Description: "{cm:TaskAutoStart}";             GroupDesc
 [Files]
 Source: "{#SrcDir}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcDir}\*";          DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pdb,*.lib,*.exp,*.xml,BuildHost-*,obj\*"
+; Keep the unpackaged WinUI 3 resource tree explicit. It contains the
+; Microsoft.UI.Xaml/Themeresources.xaml PRI resources required at startup.
+Source: "{#SrcDir}\Microsoft.UI.Xaml\*"; DestDir: "{app}\Microsoft.UI.Xaml"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\{#AppName}";          Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Tasks: startmenu
