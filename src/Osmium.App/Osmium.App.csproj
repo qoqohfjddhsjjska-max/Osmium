@@ -202,7 +202,7 @@
         <RemoveDir Directories="@(_BuildRuntimeDirsToDelete)" Condition="'@(_BuildRuntimeDirsToDelete)' != ''" />
 
         <ItemGroup>
-            <_BuildLangResourceFiles Include="$(OutDir)*\*.mui;$(OutDir)*\Microsoft.ui.xaml*.pri;$(OutDir)Microsoft.UI.Xaml\*\*.mui;$(OutDir)Microsoft.UI.Xaml\*\*.pri" Exclude="$(OutDir)zh-CN\*;$(OutDir)zh-Hans\*;$(OutDir)en-US\*;$(OutDir)Microsoft.UI.Xaml\zh-CN\*;$(OutDir)Microsoft.UI.Xaml\zh-Hans\*;$(OutDir)Microsoft.UI.Xaml\en-US\*" />
+            <_BuildLangResourceFiles Include="$(OutDir)*\*.mui;$(OutDir)*\Microsoft.ui.xaml*.pri" Exclude="$(OutDir)zh-CN\*;$(OutDir)zh-Hans\*;$(OutDir)en-US\*" />
             <_BuildLangDirsRaw Include="@(_BuildLangResourceFiles->'%(RootDir)%(Directory)')" />
         </ItemGroup>
         <RemoveDuplicates Inputs="@(_BuildLangDirsRaw)">
@@ -224,7 +224,7 @@
         <RemoveDir Directories="@(_PublishRuntimeDirsToDelete)" Condition="'@(_PublishRuntimeDirsToDelete)' != ''" />
 
         <ItemGroup>
-            <_PublishLangResourceFiles Include="$(PublishDir)*\*.mui;$(PublishDir)*\Microsoft.ui.xaml*.pri;$(PublishDir)Microsoft.UI.Xaml\*\*.mui;$(PublishDir)Microsoft.UI.Xaml\*\*.pri" Exclude="$(PublishDir)zh-CN\*;$(PublishDir)zh-Hans\*;$(PublishDir)en-US\*;$(PublishDir)Microsoft.UI.Xaml\zh-CN\*;$(PublishDir)Microsoft.UI.Xaml\zh-Hans\*;$(PublishDir)Microsoft.UI.Xaml\en-US\*" />
+            <_PublishLangResourceFiles Include="$(PublishDir)*\*.mui;$(PublishDir)*\Microsoft.ui.xaml*.pri" Exclude="$(PublishDir)zh-CN\*;$(PublishDir)zh-Hans\*;$(PublishDir)en-US\*" />
             <_PublishLangDirsRaw Include="@(_PublishLangResourceFiles->'%(RootDir)%(Directory)')" />
         </ItemGroup>
         <RemoveDuplicates Inputs="@(_PublishLangDirsRaw)">
