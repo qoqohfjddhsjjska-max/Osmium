@@ -325,7 +325,7 @@ jobs:
         shell: pwsh
         run: |
           $sourceDirectory = Join-Path $env:GITHUB_WORKSPACE "app-build"
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DTargetArch=$env:TARGET_ARCH" "/DSrcDir=$sourceDirectory" Osmium.Installer\setup.iss
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DTargetArch=$env:TARGET_ARCH" "/DCustomer=1" "/DSrcDir=$sourceDirectory" Osmium.Installer\setup.iss
 
       - name: Stage installer artifact
         id: meta
@@ -341,7 +341,7 @@ jobs:
           $version = "${{ needs.prepare.outputs.version }}"
           $rid = $env:TARGET_RID
           $newExeName = "$($exeFile.BaseName)-${shortSha}.exe"
-          $artifactName = "Osmium-Installer-${rid}-v${version}-${shortSha}"
+          $artifactName = "Osmium-Windows-Client-Installer-${rid}-v${version}-${shortSha}"
 
           New-Item -ItemType Directory -Force -Path installer-staging | Out-Null
           Move-Item -LiteralPath $exeFile.FullName -Destination "installer-staging\$newExeName" -Force

@@ -12,12 +12,23 @@
   #define Install64Arch "x64compatible"
   #define OutputArchSuffix ""
 #endif
-#define AppName       "Osmium"
+#ifndef Customer
+  #define Customer 0
+#endif
+#if Customer
+  #define AppName       "Osmium Windows Client"
+  #define AppExe        "Osmium.Windows.Client.exe"
+  #define AppId         "{{A12D3E75-1B2F-4E54-92D3-7E8C2D6D3C11}"
+  #define OutputSuffix  "_client"
+#else
+  #define AppName       "Osmium"
+  #define AppExe        "Osmium.exe"
+  #define AppId         "{{D84B93F2-6C1E-4A95-8B27-5E3C1094F6A2}"
+  #define OutputSuffix  ""
+#endif
 #define AppVersion    "1.4.0.0"
 #define AppVersionNum "1.4.0.0"
 #define AppPublisher  "Osmium"
-#define AppExe        "Osmium.exe"
-#define AppId         "{{D84B93F2-6C1E-4A95-8B27-5E3C1094F6A2}"
 #define MinimumWindowsBuild 17763
 #ifndef SrcDir
   #define SrcDir      "..\src\Osmium.App\bin\" + TargetPlatform + "\Release\net10.0-windows10.0.26100.0\" + TargetRid
@@ -54,7 +65,7 @@ MinVersion=6.1sp1
 SetupLogging=yes
 
 OutputDir={#OutDir}
-OutputBaseFilename={#AppName}_Setup_v{#AppVersion}{#OutputArchSuffix}
+OutputBaseFilename={#AppName}_Setup_v{#AppVersion}{#OutputArchSuffix}{#OutputSuffix}
 Compression=lzma2/ultra64
 SolidCompression=yes
 LZMAUseSeparateProcess=yes

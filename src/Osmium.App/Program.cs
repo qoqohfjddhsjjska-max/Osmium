@@ -16,7 +16,7 @@ namespace Osmium.App;
 
 public static class Program
 {
-    internal const string SingleInstanceKey = "Osmium";
+    internal static string SingleInstanceKey => CustomerMode.IsEnabled ? "Osmium.Windows.Client" : "Osmium";
     private const uint MbOk = 0x00000000;
     private const uint MbIconError = 0x00000010;
     private static int _reportedFatalError;
