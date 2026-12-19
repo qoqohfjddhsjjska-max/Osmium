@@ -192,7 +192,7 @@ public partial class App : Application
             }
             MainWindowInstance.Activate();
             if (CustomerMode.IsEnabled && !signedInAtLaunch)
-                MainWindowInstance.DispatcherQueue.TryEnqueue(MainWindowInstance.NavigateToAccount);
+                MainWindowInstance.DispatcherQueue.TryEnqueue(() => MainWindowInstance.NavigateToAccount());
         }
 
         _ = InputDriverSetup.InstallMissingOnLaunchAsync();
