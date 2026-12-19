@@ -203,14 +203,16 @@ jobs:
 
       - name: Build Osmium.App
         shell: pwsh
-        run: dotnet publish src\Osmium.App\Osmium.App.csproj -c $env:BUILD_CONFIGURATION /p:Platform="$($env:TARGET_PLATFORM)" /p:RuntimeIdentifier="$($env:TARGET_RID)"
+        run: |
+          $publishDir = Join-Path $env:GITHUB_WORKSPACE "app-publish"
+          dotnet publish src\Osmium.App\Osmium.App.csproj -c $env:BUILD_CONFIGURATION /p:Platform="$($env:TARGET_PLATFORM)" /p:RuntimeIdentifier="$($env:TARGET_RID)" "/p:PublishDir=$publishDir\"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Locate and verify build output directory
         id: locate
         shell: pwsh
         run: |
-          $outputDir = dotnet msbuild src/Osmium.App/Osmium.App.csproj -nologo -getProperty:PublishDir `
-              "/p:Configuration=$env:BUILD_CONFIGURATION" "/p:Platform=$env:TARGET_PLATFORM" "/p:RuntimeIdentifier=$env:TARGET_RID"
+          $outputDir = Join-Path $env:GITHUB_WORKSPACE "app-publish"
           if ($LASTEXITCODE -ne 0 -or -not $outputDir -or -not (Test-Path -LiteralPath $outputDir -PathType Container)) {
               Write-Output "::error::Failed to locate Osmium.App build output directory for $env:TARGET_RID"
               exit 1
