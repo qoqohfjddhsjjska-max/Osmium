@@ -205,7 +205,7 @@ jobs:
         shell: pwsh
         run: |
           $publishDir = Join-Path $env:GITHUB_WORKSPACE "app-publish"
-          dotnet publish src\Osmium.App\Osmium.App.csproj -c $env:BUILD_CONFIGURATION /p:Platform="$($env:TARGET_PLATFORM)" /p:RuntimeIdentifier="$($env:TARGET_RID)" /p:AssemblyName=Osmium.Windows.Client "/p:PublishDir=$publishDir\"
+          dotnet publish src\Osmium.App\Osmium.App.csproj -c $env:BUILD_CONFIGURATION /p:Platform="$($env:TARGET_PLATFORM)" /p:RuntimeIdentifier="$($env:TARGET_RID)" /p:AssemblyName=OsmiumCustomerClient "/p:PublishDir=$publishDir\"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Locate and verify build output directory
@@ -229,7 +229,7 @@ jobs:
           $dir = Get-Item -LiteralPath $outputDir
 
           $requiredFiles = @(
-              "Osmium.Windows.Client.exe",
+              "OsmiumCustomerClient.exe",
               "Osmium-cli.exe",
               "OsmiumEngine.dll",
               "SDL3.dll",
@@ -271,6 +271,8 @@ jobs:
 
           # Keep the official client apphost as the launched executable. The
           # Osmium.exe alias is retained only for the official updater script.
+          Move-Item -LiteralPath (Join-Path $dir.FullName "OsmiumCustomerClient.exe") `
+              -Destination (Join-Path $dir.FullName "Osmium.Windows.Client.exe") -Force
           Copy-Item -LiteralPath (Join-Path $dir.FullName "Osmium.Windows.Client.exe") `
               -Destination (Join-Path $dir.FullName "Osmium.exe") -Force
 
